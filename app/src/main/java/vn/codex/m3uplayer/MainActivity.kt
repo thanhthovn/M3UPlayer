@@ -156,6 +156,7 @@ class MainActivity : ComponentActivity() {
     private var listVisible = false
     private var playbackMimeAttempts = listOf<String?>(null)
     private var playbackMimeAttemptIndex = 0
+    private var returnHomeOnPlaybackError = false
     private val playbackTrustManager = object : X509TrustManager {
         override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
         override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
@@ -1285,7 +1286,7 @@ class MainActivity : ComponentActivity() {
         fun handlePlaylistReady() {
             if (playLastAfterRefresh) {
                 if (!isFinishing && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
-                    playChannel(channels.lastIndex)
+                    playChannel(channels.lastIndex, hideList = true, returnHomeOnError = true)
                 }
             } else {
                 applyStartupActionIfReady()
@@ -1572,8 +1573,9 @@ class MainActivity : ComponentActivity() {
         playChannel(index, hideList = true)
     }
 
-    private fun playChannel(index: Int, hideList: Boolean) {
+    private fun playChannel(index: Int, hideList: Boolean, returnHomeOnError: Boolean = false) {
         if (index !in channels.indices) return
+        returnHomeOnPlaybackError = returnHomeOnError
         currentChannel = index
         if (player == null) {
             val httpFactory = OkHttpDataSource.Factory(playbackHttpClient)
@@ -1599,6 +1601,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     override fun onPlayerError(error: PlaybackException) {
+                        if (player !== exo || exo.playerError !== error) return
                         val parseError = error.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED ||
                             error.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED ||
                             error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ||
@@ -1629,7 +1632,14 @@ class MainActivity : ComponentActivity() {
                             val reason = chain.firstNotNullOfOrNull { it.message?.takeIf(String::isNotBlank) } ?: error.errorCodeName
                             "Không phát được kênh: $reason"
                         }
-                        runOnUiThread { toast(message) }
+                        toast(message)
+                        if (returnHomeOnPlaybackError) {
+                            uiHandler.post {
+                                if (player === exo && exo.playerError === error && returnHomeOnPlaybackError) {
+                                    returnToHome()
+                                }
+                            }
+                        }
                     }
                 })
                 exo.addAnalyticsListener(object : AnalyticsListener {
@@ -1656,6 +1666,7 @@ class MainActivity : ComponentActivity() {
         qualityInfo.visibility = View.GONE
         if (address.startsWith("udp://", true) || address.startsWith("webrtc://", true)) {
             toast(if (address.startsWith("udp://", true)) "Chưa hỗ trợ UDP trực tiếp. Hãy dùng HLS, DASH hoặc RTSP." else "WebRTC cần thông tin signaling riêng, không thể phát chỉ bằng URL trong M3U.")
+            if (returnHomeOnPlaybackError) returnToHome()
             return
         }
         val path = address.substringBefore('?').lowercase(Locale.ROOT)
@@ -1810,6 +1821,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun returnToHome() {
+        returnHomeOnPlaybackError = false
         uiHandler.removeCallbacks(hidePlaybackQuality)
         if (::qualityInfo.isInitialized) qualityInfo.visibility = View.GONE
         video.player = null
