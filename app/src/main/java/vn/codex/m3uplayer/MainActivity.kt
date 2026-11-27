@@ -118,6 +118,7 @@ class MainActivity : ComponentActivity() {
     private var mainChannelIndexBeforeTemporary = -1
     private var mainChannelGroupBeforeTemporary: String? = null
     private var temporaryPlaylistActive = false
+    private var temporaryPlaylistSource: PlaylistSource? = null
     private var temporaryDirectPlayback = false
     private var provinces = listOf<Province>()
     private var weatherLatitude = 21.0285
@@ -293,9 +294,17 @@ class MainActivity : ComponentActivity() {
         updateRefreshButtonCount()
         actionButtons.addView(refreshButton, LinearLayout.LayoutParams(actionWidth, dp(62)).apply { leftMargin = dp(8) })
         lastChannelButton = button("⚽", 26).apply {
-            contentDescription = "Phát kênh cuối playlist"
+            contentDescription = "Làm mới playlist và phát kênh cuối"
             setOnClickListener {
-                if (channels.isNotEmpty()) playChannel(channels.lastIndex)
+                if (channels.isNotEmpty() && refreshButton.isEnabled) {
+                    val temporarySource = temporaryPlaylistSource
+                    loadPlaylist(
+                        manual = true,
+                        sourceOverride = temporarySource,
+                        temporary = temporarySource != null,
+                        playLastAfterRefresh = true
+                    )
+                }
             }
             background = actionButtonDrawable(false)
             setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
@@ -1239,12 +1248,19 @@ class MainActivity : ComponentActivity() {
         mainChannelIndexBeforeTemporary = -1
         mainChannelGroupBeforeTemporary = null
         temporaryPlaylistActive = false
+        temporaryPlaylistSource = null
         temporaryDirectPlayback = false
         startupPrompt.visibility = if (sources.isEmpty()) View.VISIBLE else View.GONE
         renderChannels()
     }
 
-    private fun loadPlaylist(manual: Boolean = false, sourceOverride: PlaylistSource? = null, temporary: Boolean = false) {
+    private fun loadPlaylist(
+        manual: Boolean = false,
+        sourceOverride: PlaylistSource? = null,
+        temporary: Boolean = false,
+        playLastAfterRefresh: Boolean = false
+    ) {
+        if (playLastAfterRefresh) startupActionPending = false
         if (!temporary && temporaryPlaylistActive) restoreMainPlaylistFromTemporary()
         val loadId = ++playlistLoadId
         synchronized(playlistRequestLock) {
@@ -1266,6 +1282,15 @@ class MainActivity : ComponentActivity() {
         refreshButton.isEnabled = false
         refreshButton.alpha = .55f
         val source = sourceOverride ?: sources.first()
+        fun handlePlaylistReady() {
+            if (playLastAfterRefresh) {
+                if (!isFinishing && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+                    playChannel(channels.lastIndex)
+                }
+            } else {
+                applyStartupActionIfReady()
+            }
+        }
         val requestTask = playlistIo.submit {
             try {
                 if (isDirectMediaUrl(source.value) && !source.value.contains(".m3u8", true)) {
@@ -1283,13 +1308,14 @@ class MainActivity : ComponentActivity() {
                                 mainChannelGroupBeforeTemporary = selectedChannelGroup
                             }
                             temporaryPlaylistActive = true
+                            temporaryPlaylistSource = source
                             temporaryDirectPlayback = false
                             selectedChannelGroup = null
                             channels = directChannels
                         } else channels = directChannels
                         if (!temporary) saveCachedChannels(cachedJson, source.value)
                         renderChannels()
-                        applyStartupActionIfReady()
+                        handlePlaylistReady()
                         if (manual) toast("Đã cập nhật playlist.")
                     } }
                     return@submit
@@ -1344,13 +1370,14 @@ class MainActivity : ComponentActivity() {
                             mainChannelGroupBeforeTemporary = selectedChannelGroup
                         }
                         temporaryPlaylistActive = true
+                        temporaryPlaylistSource = source
                         temporaryDirectPlayback = false
                         selectedChannelGroup = null
                         channels = parsed
                     } else channels = parsed
                     if (!temporary) saveCachedChannels(cachedJson, source.value)
                     renderChannels()
-                    applyStartupActionIfReady()
+                    handlePlaylistReady()
                     if (manual) toast("Đã cập nhật ${parsed.size} kênh.")
                 } }
             } catch (e: Exception) {
