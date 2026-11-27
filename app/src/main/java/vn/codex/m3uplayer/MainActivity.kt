@@ -300,7 +300,6 @@ class MainActivity : ComponentActivity() {
                 if (channels.isNotEmpty() && refreshButton.isEnabled) {
                     val temporarySource = temporaryPlaylistSource
                     loadPlaylist(
-                        manual = true,
                         sourceOverride = temporarySource,
                         temporary = temporarySource != null,
                         playLastAfterRefresh = true
