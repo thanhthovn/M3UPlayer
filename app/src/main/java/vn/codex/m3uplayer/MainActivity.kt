@@ -139,6 +139,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var clockInfo: TextView
     private lateinit var timeInfo: TextView
     private lateinit var weatherInfo: TextView
+    private lateinit var settingsButton: Button
     private lateinit var refreshButton: Button
     private lateinit var channelGroupButton: Button
     private lateinit var lastChannelButton: Button
@@ -172,6 +173,15 @@ class MainActivity : ComponentActivity() {
             .build()
     }
     private val uiHandler = Handler(Looper.getMainLooper())
+    private var heldGridDirection: KeyEvent? = null
+    private var gridDirectionLongPressed = false
+    private val jumpFromChannelGrid = Runnable {
+        val key = heldGridDirection
+        if (key != null && window.decorView.hasWindowFocus() && isChannelGridFocused()) {
+            val target = if (key.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) settingsButton else weatherInfo
+            gridDirectionLongPressed = target.requestFocus()
+        }
+    }
     private var refreshButtonCenterHeld = false
     private var refreshButtonLongPressTriggered = false
     private val refreshButtonLongPress = Runnable {
@@ -262,14 +272,14 @@ class MainActivity : ComponentActivity() {
         val compactHeader = headerWidthDp < 500
         val actionWidth = dp(if (compactHeader) 54 else 64)
         wideWeatherLayout = wideHeader
-        val sourceButton = button("⚙", 30).apply {
+        settingsButton = button("⚙", 30).apply {
             setOnClickListener { showSettingsDialog() }
             contentDescription = "Cài đặt"
             background = actionButtonDrawable(false)
             setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
         }
         val actionButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        actionButtons.addView(sourceButton, LinearLayout.LayoutParams(actionWidth, dp(62)))
+        actionButtons.addView(settingsButton, LinearLayout.LayoutParams(actionWidth, dp(62)))
         channelGroupButton = button("☰", 27).apply {
             contentDescription = "Chọn nhóm kênh"
             setOnClickListener { showChannelGroupDialog() }
@@ -1839,7 +1849,38 @@ class MainActivity : ComponentActivity() {
         else (homePanel.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus()
     }
 
+    private fun isChannelGridFocused(): Boolean =
+        player == null && homePanel.isShown && currentFocus?.parent === channelGrid
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val heldDirection = heldGridDirection
+        if (heldDirection != null && heldDirection.keyCode == event.keyCode && event.action == KeyEvent.ACTION_UP) {
+            uiHandler.removeCallbacks(jumpFromChannelGrid)
+            heldGridDirection = null
+            val moveOneChannel = !gridDirectionLongPressed && !event.isCanceled && isChannelGridFocused()
+            gridDirectionLongPressed = false
+            if (moveOneChannel) {
+                super.dispatchKeyEvent(heldDirection)
+                super.dispatchKeyEvent(event)
+            }
+            return true
+        }
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (heldDirection?.keyCode == event.keyCode && event.repeatCount > 0) return true
+            if (heldDirection != null) {
+                uiHandler.removeCallbacks(jumpFromChannelGrid)
+                heldGridDirection = null
+                gridDirectionLongPressed = false
+            }
+            if (event.repeatCount == 0 && isChannelGridFocused() &&
+                (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
+            ) {
+                heldGridDirection = KeyEvent(event)
+                uiHandler.postDelayed(jumpFromChannelGrid, 600L)
+                return true
+            }
+        }
+
         val digit = numericDigitForKey(event.keyCode)
         if (digit >= 0 && window.decorView.hasWindowFocus()) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) queueNumericChannelDigit(digit)
@@ -1906,6 +1947,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        uiHandler.removeCallbacks(jumpFromChannelGrid)
+        heldGridDirection = null
+        gridDirectionLongPressed = false
         if (player != null) returnToHome()
         super.onStop()
     }
