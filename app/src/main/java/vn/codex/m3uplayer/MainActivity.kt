@@ -296,6 +296,8 @@ class MainActivity : ComponentActivity() {
         actionButtons.addView(refreshButton, LinearLayout.LayoutParams(actionWidth, dp(62)).apply { leftMargin = dp(8) })
         lastChannelButton = button("⚽", 26).apply {
             contentDescription = "Làm mới playlist và phát kênh cuối"
+            val paleYellow = Color.rgb(240, 224, 163)
+            setTextColor(Color.rgb(48, 42, 23))
             setOnClickListener {
                 if (channels.isNotEmpty() && refreshButton.isEnabled) {
                     val temporarySource = temporaryPlaylistSource
@@ -306,8 +308,8 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
-            background = actionButtonDrawable(false)
-            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
+            background = actionButtonDrawable(false, paleYellow)
+            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused, paleYellow) }
             visibility = View.GONE
         }
         actionButtons.addView(lastChannelButton, LinearLayout.LayoutParams(actionWidth, dp(62)).apply { leftMargin = dp(8) })
@@ -1915,8 +1917,8 @@ class MainActivity : ComponentActivity() {
         cornerRadius = dp(radiusDp).toFloat()
         if (focused) setStroke(dp(3), Color.rgb(238, 145, 54)) else if (baseStrokeDp > 0) setStroke(dp(baseStrokeDp), Color.rgb(54, 80, 38))
     }
-    private fun actionButtonDrawable(focused: Boolean) = GradientDrawable().apply {
-        setColor(Color.rgb(69, 88, 48))
+    private fun actionButtonDrawable(focused: Boolean, fillColor: Int = Color.rgb(69, 88, 48)) = GradientDrawable().apply {
+        setColor(fillColor)
         cornerRadius = dp(12).toFloat()
         if (focused) setStroke(dp(3), Color.rgb(238, 145, 54))
     }
