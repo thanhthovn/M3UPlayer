@@ -106,6 +106,12 @@ private object AppPalette {
     val focusedChannelBorder = Color.rgb(39, 91, 48)
     val logoFrameBorder = Color.rgb(108, 116, 97)
     val panel = Color.rgb(223, 229, 239)
+    val menuSurface = Color.rgb(195, 209, 231)
+    val groupButtonSurface = Color.rgb(210, 222, 248)
+    val refreshButtonSurface = Color.rgb(189, 222, 240)
+    val timeSurface = Color.rgb(226, 213, 244)
+    val weatherSurface = Color.rgb(193, 226, 214)
+    val focusedWeatherSurface = Color.rgb(174, 220, 204)
     val border = Color.rgb(176, 189, 208)
     val ink = Color.rgb(30, 40, 55)
     val muted = Color.rgb(82, 98, 118)
@@ -350,15 +356,15 @@ class MainActivity : ComponentActivity() {
         val actionButtons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = roundedSurface(AppPalette.panel, 16)
+            background = roundedSurface(AppPalette.menuSurface, 16)
             setPadding(dp(4), dp(4), dp(4), dp(4))
         }
         actionButtons.addView(settingsButton, actionLayout(first = true))
         channelGroupButton = button("☰", if (compactHeader) 22 else 27).apply {
             contentDescription = "Chọn nhóm kênh"
             setOnClickListener { showChannelGroupDialog() }
-            background = actionButtonDrawable(false)
-            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
+            background = actionButtonDrawable(false, AppPalette.groupButtonSurface)
+            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused, AppPalette.groupButtonSurface) }
             visibility = View.GONE
         }
         actionButtons.addView(channelGroupButton, actionLayout())
@@ -368,8 +374,8 @@ class MainActivity : ComponentActivity() {
                 else showUrlDialog()
             }
             setOnLongClickListener { showTemporaryLinkDialog(); true }
-            background = actionButtonDrawable(false)
-            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
+            background = actionButtonDrawable(false, AppPalette.refreshButtonSurface)
+            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused, AppPalette.refreshButtonSurface) }
             gravity = Gravity.CENTER
             textSize = if (compactHeader) 11f else 9f
             includeFontPadding = false
@@ -408,11 +414,13 @@ class MainActivity : ComponentActivity() {
         clockInfo = text("", 17, true).apply {
             setTextColor(AppPalette.ink); gravity = Gravity.END or Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END
             maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; textSize = if (wideHeader) 16f else 12f
+            background = roundedSurface(AppPalette.timeSurface, 14)
+            setPadding(dp(6), dp(6), dp(6), dp(6))
         }
         header.addView(clockInfo, if (wideHeader) LinearLayout.LayoutParams(dp(wideDateWidth), -2) else LinearLayout.LayoutParams(0, -2, 1f))
         timeInfo = text("", 36, true).apply {
             setTextColor(AppPalette.ink); gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
-            background = roundedSurface(AppPalette.surface, 16)
+            background = roundedSurface(AppPalette.timeSurface, 16)
             textSize = if (wideHeader) 47.5f else 38f
         }
         header.addView(timeInfo, LinearLayout.LayoutParams(if (wideHeader) dp(152) else dp(120), if (wideHeader) dp(72) else dp(61)).apply { leftMargin = if (wideHeader) dp(12) else dp(6) })
@@ -432,7 +440,7 @@ class MainActivity : ComponentActivity() {
         val dateCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            background = roundedSurface(AppPalette.surface, 14)
+            background = roundedSurface(AppPalette.timeSurface, 14)
             setPadding(dp(8), dp(6), dp(8), dp(6))
             minimumHeight = dp(96)
         }
@@ -550,13 +558,13 @@ class MainActivity : ComponentActivity() {
         setTextColor(AppPalette.ink)
         gravity = Gravity.CENTER
         textAlignment = View.TEXT_ALIGNMENT_CENTER
-        background = roundedSurface(AppPalette.surface, 14)
+        background = roundedSurface(AppPalette.weatherSurface, 14)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
         isFocusable = true
         isClickable = true
         contentDescription = "Chọn vị trí thời tiết"
         setOnFocusChangeListener { view, focused ->
-            view.background = roundedSurface(if (focused) AppPalette.selection else AppPalette.surface, 14, focused)
+            view.background = roundedSurface(if (focused) AppPalette.focusedWeatherSurface else AppPalette.weatherSurface, 14, focused)
         }
         setOnClickListener { showLocationDialog() }
     }
@@ -1959,6 +1967,12 @@ class MainActivity : ComponentActivity() {
 
     private fun moveHomeMenuFocus(direction: Int, event: KeyEvent): Boolean {
         if (player != null || !homePanel.isShown) return false
+        if (currentFocus === weatherInfo && direction == View.FOCUS_RIGHT) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && settingsButton.requestFocus()) {
+                settingsButton.playSoundEffect(SoundEffectConstants.NAVIGATION_RIGHT)
+            }
+            return true
+        }
         val buttons = homeMenuButtons()
         val focusedIndex = buttons.indexOfFirst { it === currentFocus }
         if (focusedIndex < 0) return false
