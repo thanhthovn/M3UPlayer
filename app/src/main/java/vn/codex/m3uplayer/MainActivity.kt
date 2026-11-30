@@ -103,6 +103,7 @@ private object AppPalette {
     val surface = Color.rgb(229, 234, 242)
     val channelSurface = Color.rgb(215, 223, 235)
     val focusedChannelSurface = Color.rgb(205, 231, 194)
+    val focusedChannelBorder = Color.rgb(39, 91, 48)
     val logoFrameBorder = Color.rgb(108, 116, 97)
     val panel = Color.rgb(223, 229, 239)
     val border = Color.rgb(176, 189, 208)
@@ -2101,8 +2102,11 @@ class MainActivity : ComponentActivity() {
     private fun actionButtonDrawable(focused: Boolean, fillColor: Int = AppPalette.surface) =
         roundedSurface(fillColor, 12, focused)
 
-    private fun channelItemDrawable(focused: Boolean, radiusDp: Int) =
-        roundedSurface(if (focused) AppPalette.focusedChannelSurface else AppPalette.channelSurface, radiusDp, focused)
+    private fun channelItemDrawable(focused: Boolean, radiusDp: Int) = GradientDrawable().apply {
+        setColor(if (focused) AppPalette.focusedChannelSurface else AppPalette.channelSurface)
+        cornerRadius = dp(radiusDp).toFloat()
+        if (focused) setStroke(dp(3), AppPalette.focusedChannelBorder)
+    }
 
     private fun isDirectMediaUrl(value: String): Boolean {
         val lower = value.lowercase(Locale.ROOT)
