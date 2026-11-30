@@ -1866,7 +1866,14 @@ class MainActivity : ComponentActivity() {
             val moveOneChannel = !gridDirectionLongPressed && !event.isCanceled && isChannelGridFocused()
             gridDirectionLongPressed = false
             if (moveOneChannel) {
-                val next = currentFocus?.focusSearch(heldDirection)
+                val position = channelGrid.indexOfChild(currentFocus)
+                val forwardDirection = if (channelGrid.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                    View.FOCUS_LEFT
+                } else {
+                    View.FOCUS_RIGHT
+                }
+                val step = if (heldDirection == forwardDirection) 1 else -1
+                val next = channelGrid.getChildAt(position + step)
                 if (next?.requestFocus(heldDirection) == true) {
                     val sound = if (heldDirection == View.FOCUS_LEFT) {
                         SoundEffectConstants.NAVIGATION_LEFT
