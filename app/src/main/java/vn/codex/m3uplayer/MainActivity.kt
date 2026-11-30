@@ -98,8 +98,8 @@ data class Channel(val name: String, val url: String, val logo: String, val grou
 data class Place(val name: String, val latitude: Double, val longitude: Double)
 data class Province(val name: String, val latitude: Double, val longitude: Double, val communes: List<Place>)
 
-private enum class AppTheme {
-    LIGHT, MILITARY
+private enum class AppTheme(val displayName: String) {
+    LIGHT("MacOS"), MILITARY("GreenArmy")
 }
 
 private class AppPalette(theme: AppTheme) {
@@ -108,8 +108,8 @@ private class AppPalette(theme: AppTheme) {
 
     val canvas = color(0xDEE4EE, 0x22291D)
     val surface = color(0xEFF2F8, 0x303B29)
-    val channelSurface = color(0xDFE6F0, 0x303B29)
-    val focusedChannelSurface = color(0xCDE7C2, 0x4B6037)
+    val channelSurface = if (military) Color.TRANSPARENT else Color.rgb(223, 230, 240)
+    val focusedChannelSurface = color(0xF5C18C, 0x4B6037)
     val focusedChannelBorder = color(0x275B30, 0xB4D284)
     val logoFrameBorder = color(0x6C7461, 0x879572)
     val panel = color(0xE9EEF6, 0x333F2B)
@@ -906,13 +906,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showSettingsDialog() {
-        val items = arrayOf("NHẬP URL", "CÀI ĐẶT TỰ PHÁT", "TỰ ĐỘNG CẬP NHẬT", "GIAO DIỆN", "THÔNG TIN PHẦN MỀM")
+        val items = arrayOf(
+            "NHẬP URL", "CÀI ĐẶT TỰ PHÁT", "TỰ ĐỘNG CẬP NHẬT",
+            "GIAO DIỆN: ${appTheme.displayName}", "THÔNG TIN PHẦN MỀM"
+        )
         AlertDialog.Builder(this).setTitle("CÀI ĐẶT").setAdapter(themedChoiceAdapter(items)) { _, which ->
             when (which) {
                 0 -> showUrlDialog()
                 1 -> showStartupBehaviorDialog()
                 2 -> showRefreshIntervalDialog()
-                3 -> showAppearanceDialog()
+                3 -> toggleAppearance()
                 4 -> showSoftwareLicenseDialog()
             }
         }.setNegativeButton("ĐÓNG", null).create().also { dialog ->
@@ -921,31 +924,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun showAppearanceDialog() {
-        val choices = arrayOf("Sáng", "Xanh quân đội")
-        val selected = if (appTheme == AppTheme.MILITARY) 1 else 0
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("GIAO DIỆN")
-            .setSingleChoiceItems(themedChoiceAdapter(choices, singleChoice = true), selected) { picker, which ->
-                picker.dismiss()
-                val theme = if (which == 1) AppTheme.MILITARY else AppTheme.LIGHT
-                if (theme != appTheme) {
-                    appTheme = theme
-                    palette = AppPalette(theme)
-                    prefs.edit().putString("app_theme", theme.name).apply()
-                    root.setBackgroundColor(palette.canvas)
-                    homePanel.setBackgroundColor(palette.canvas)
-                    startupPrompt.setTextColor(palette.ink)
-                    listPanel.background = roundedSurface(palette.panel, 18)
-                    rebuildHomeHeader(resources.configuration)
-                    renderChannels()
-                }
-            }
-            .setNegativeButton("ĐÓNG", null)
-            .create()
-        dialog.show()
-        applyDialogTheme(dialog)
-        resizeDialog(dialog, 0.6f)
+    private fun toggleAppearance() {
+        appTheme = if (appTheme == AppTheme.LIGHT) AppTheme.MILITARY else AppTheme.LIGHT
+        palette = AppPalette(appTheme)
+        prefs.edit().putString("app_theme", appTheme.name).apply()
+        root.setBackgroundColor(palette.canvas)
+        homePanel.setBackgroundColor(palette.canvas)
+        startupPrompt.setTextColor(palette.ink)
+        listPanel.background = roundedSurface(palette.panel, 18)
+        rebuildHomeHeader(resources.configuration)
+        renderChannels()
     }
 
     private fun showChannelGroupDialog() {
