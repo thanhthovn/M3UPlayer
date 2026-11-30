@@ -906,8 +906,8 @@ class MainActivity : ComponentActivity() {
 
     private fun showSettingsDialog() {
         val items = arrayOf(
-            "NHẬP URL", "CÀI ĐẶT TỰ PHÁT", "TỰ ĐỘNG CẬP NHẬT",
-            "GIAO DIỆN: ${appTheme.displayName}", "THÔNG TIN PHẦN MỀM"
+            "NHẬP URL PLAYLIST", "CÀI ĐẶT TỰ PHÁT", "TỰ ĐỘNG CẬP NHẬT PLAYLIST",
+            "GIAO DIỆN APPS: ${appTheme.displayName}", "THÔNG TIN PHẦN MỀM"
         )
         AlertDialog.Builder(this).setTitle("CÀI ĐẶT").setAdapter(themedChoiceAdapter(items)) { _, which ->
             when (which) {
@@ -919,7 +919,7 @@ class MainActivity : ComponentActivity() {
             }
         }.setNegativeButton("ĐÓNG", null).create().also { dialog ->
             dialog.show(); applyDialogTheme(dialog)
-            resizeDialog(dialog, 0.6f)
+            resizeDialog(dialog, 0.54f)
         }
     }
 
