@@ -102,12 +102,7 @@ private object AppPalette {
     val canvas = Color.rgb(211, 218, 229)
     val surface = Color.rgb(229, 234, 242)
     val channelSurface = Color.rgb(215, 223, 235)
-    val gridTile = Color.rgb(22, 29, 21)
-    val gridTileFocused = Color.rgb(34, 45, 28)
-    val gridLogoSurface = Color.rgb(27, 35, 25)
-    val gridTileBorder = Color.rgb(108, 116, 97)
-    val gridTileFocusBorder = Color.rgb(166, 194, 118)
-    val gridTileText = Color.rgb(244, 245, 235)
+    val logoFrameBorder = Color.rgb(108, 116, 97)
     val panel = Color.rgb(223, 229, 239)
     val border = Color.rgb(176, 189, 208)
     val ink = Color.rgb(30, 40, 55)
@@ -1555,14 +1550,14 @@ class MainActivity : ComponentActivity() {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
                 setPadding(dp(6), dp(8), dp(6), dp(12))
-                background = gridTileDrawable(false)
+                background = channelItemDrawable(false, 16)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
                 isFocusable = true
                 isClickable = true
                 contentDescription = "Phát kênh ${channel.name}"
                 setOnClickListener { playChannel(index) }
                 setOnFocusChangeListener { view, focused ->
-                    view.background = gridTileDrawable(focused)
+                    view.background = channelItemDrawable(focused, 16)
                 }
             }
             val gridLogo = object : ImageView(this) {
@@ -1574,19 +1569,19 @@ class MainActivity : ComponentActivity() {
             }.apply {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 background = GradientDrawable().apply {
-                    setColor(AppPalette.gridLogoSurface)
+                    setColor(Color.TRANSPARENT)
                     cornerRadius = dp(10).toFloat()
-                    setStroke(dp(1), AppPalette.gridTileBorder)
+                    setStroke(dp(1), AppPalette.logoFrameBorder)
                 }
                 setPadding(dp(8), dp(8), dp(8), dp(8))
                 contentDescription = "Logo ${channel.name}"
                 setImageResource(android.R.drawable.ic_media_play)
-                drawable?.mutate()?.setTint(AppPalette.gridTileText)
+                drawable?.mutate()?.setTint(AppPalette.muted)
             }
             if (channel.logo.isNotBlank()) loadLogo(channel.logo, gridLogo)
             card.addView(gridLogo, LinearLayout.LayoutParams(-1, -2))
             card.addView(text(channel.name, if (compactHeader) 16 else 19, true).apply {
-                setTextColor(AppPalette.gridTileText)
+                setTextColor(AppPalette.ink)
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
                 setPadding(dp(4), dp(8), dp(4), 0)
             }, LinearLayout.LayoutParams(-1, -2))
@@ -2105,11 +2100,6 @@ class MainActivity : ComponentActivity() {
     private fun channelItemDrawable(focused: Boolean, radiusDp: Int) =
         roundedSurface(if (focused) AppPalette.selection else AppPalette.channelSurface, radiusDp, focused)
 
-    private fun gridTileDrawable(focused: Boolean) = GradientDrawable().apply {
-        setColor(if (focused) AppPalette.gridTileFocused else AppPalette.gridTile)
-        cornerRadius = dp(13).toFloat()
-        setStroke(dp(if (focused) 3 else 1), if (focused) AppPalette.gridTileFocusBorder else AppPalette.gridTile)
-    }
     private fun isDirectMediaUrl(value: String): Boolean {
         val lower = value.lowercase(Locale.ROOT)
         val path = lower.substringBefore('?')
