@@ -308,7 +308,7 @@ class MainActivity : ComponentActivity() {
 
         listPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(5), dp(24), dp(5))
+            setPadding(dp(19), dp(5), dp(19), dp(5))
             background = roundedSurface(AppPalette.panel, 18)
         }
         val panelWidth = resources.displayMetrics.widthPixels
@@ -1628,7 +1628,11 @@ class MainActivity : ComponentActivity() {
             channelRows.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
             if (listVisible && player != null && (index == currentChannel || (position == 0 && visiblePosition(currentChannel) < 0))) row.requestFocus()
         }
-        if (start == 0 && player == null) channelGrid.getChildAt(visiblePosition(currentChannel).takeIf { it >= 0 } ?: 0)?.requestFocus()
+        if (start == 0 && player == null && currentFocus !== weatherInfo &&
+            homeMenuButtons().none { it === currentFocus }
+        ) {
+            channelGrid.getChildAt(visiblePosition(currentChannel).takeIf { it >= 0 } ?: 0)?.requestFocus()
+        }
         if (end < visibleIndices.size) uiHandler.postDelayed({ renderChannelBatch(generation, end) }, 12)
     }
 
@@ -1838,7 +1842,7 @@ class MainActivity : ComponentActivity() {
         listPanel.visibility = if (show) View.VISIBLE else View.GONE
         homePanel.visibility = View.GONE
         if (show) {
-            val width = if (player == null) resources.displayMetrics.widthPixels else (resources.displayMetrics.widthPixels - dp(24)).coerceAtMost(dp(420))
+            val width = (resources.displayMetrics.widthPixels - dp(24)).coerceIn(1, dp(420)) * 4 / 5
             (listPanel.layoutParams as FrameLayout.LayoutParams).also { it.width = width; listPanel.layoutParams = it }
             val rowPosition = visiblePosition(currentChannel)
             if (rowPosition >= 0) channelRows.getChildAt(rowPosition)?.requestFocus()
@@ -1951,6 +1955,33 @@ class MainActivity : ComponentActivity() {
     private fun isChannelGridFocused(): Boolean =
         player == null && homePanel.isShown && currentFocus?.parent === channelGrid
 
+    private fun homeMenuButtons() = listOf(settingsButton, channelGroupButton, refreshButton, lastChannelButton)
+
+    private fun moveHomeMenuFocus(direction: Int, event: KeyEvent): Boolean {
+        if (player != null || !homePanel.isShown) return false
+        val buttons = homeMenuButtons()
+        val focusedIndex = buttons.indexOfFirst { it === currentFocus }
+        if (focusedIndex < 0) return false
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            val forwardDirection = if (homeHeader.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                View.FOCUS_LEFT
+            } else {
+                View.FOCUS_RIGHT
+            }
+            val step = if (direction == forwardDirection) 1 else -1
+            var index = focusedIndex + step
+            while (index in buttons.indices) {
+                val next = buttons[index]
+                if (next.isShown && next.isEnabled && next.requestFocus(direction)) {
+                    next.playSoundEffect(SoundEffectConstants.getContantForFocusDirection(direction))
+                    break
+                }
+                index += step
+            }
+        }
+        return true
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val direction = when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> View.FOCUS_LEFT
@@ -1996,6 +2027,7 @@ class MainActivity : ComponentActivity() {
                 return true
             }
         }
+        if (direction != null && moveHomeMenuFocus(direction, event)) return true
 
         val digit = numericDigitForKey(event.keyCode)
         if (digit >= 0 && window.decorView.hasWindowFocus()) {
