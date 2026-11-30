@@ -233,7 +233,7 @@ class MainActivity : ComponentActivity() {
         loadSources()
         startupModeAtLaunch = prefs.getInt("startup_action", 0).coerceIn(0, 2)
         startupChannelAtLaunch = prefs.getInt("startup_channel", 1)
-        startupActionPending = sources.isNotEmpty() && startupModeAtLaunch != 0
+        startupActionPending = sources.isNotEmpty()
         loadCachedChannels()
         loadPlaces()
         buildUi()
@@ -371,9 +371,9 @@ class MainActivity : ComponentActivity() {
             background = actionButtonDrawable(false)
             setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
             gravity = Gravity.CENTER
-            textSize = if (compactHeader) 13f else 9f
+            textSize = if (compactHeader) 11f else 9f
             includeFontPadding = false
-            maxLines = if (compactHeader) 1 else 3
+            maxLines = if (compactHeader) 2 else 3
             setPadding(dp(2), 0, dp(2), 0)
         }
         actionButtons.addView(refreshButton, actionLayout())
@@ -931,7 +931,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showStartupBehaviorDialog() {
-        val options = arrayOf("Tự phát kênh số…", "Tự focus đến kênh số…", "Không làm gì cả")
+        val options = arrayOf("Tự phát kênh số…", "Tự focus đến kênh số…", "Trỏ đến kênh đầu (mặc định)")
         val checked = when (prefs.getInt("startup_action", 0)) { 1 -> 0; 2 -> 1; else -> 2 }
         AlertDialog.Builder(this).setTitle("CÀI ĐẶT TỰ PHÁT")
             .setSingleChoiceItems(
@@ -944,7 +944,7 @@ class MainActivity : ComponentActivity() {
                     else -> {
                         prefs.edit().putInt("startup_action", 0).apply()
                         dialog.dismiss()
-                        toast("Đã chọn: Không làm gì cả.")
+                        toast("Đã chọn trỏ đến kênh đầu khi mở app.")
                     }
                 }
             }
@@ -1032,14 +1032,15 @@ class MainActivity : ComponentActivity() {
     private fun applyStartupActionIfReady() {
         if (!startupActionPending || channels.isEmpty()) return
         startupActionPending = false
-        val index = startupChannelAtLaunch - 1
+        val index = if (startupModeAtLaunch == 0) 0 else startupChannelAtLaunch - 1
         if (index !in channels.indices) {
             toast("Playlist hiện có ${channels.size} kênh, không có kênh số $startupChannelAtLaunch.")
+            focusHomeChannel(0)
             return
         }
         when (startupModeAtLaunch) {
             1 -> playChannel(index)
-            2 -> focusHomeChannel(index)
+            else -> focusHomeChannel(index)
         }
     }
 
@@ -1523,7 +1524,11 @@ class MainActivity : ComponentActivity() {
         if (!::refreshButton.isInitialized) return
         refreshButton.contentDescription = "Cập nhật playlist, ${channels.size} kênh. Nhấn giữ để nhập link tạm."
         if (compactHeader) {
-            refreshButton.text = "⟳  ${channels.size}"
+            val countLine = "${channels.size} KÊNH\n"
+            val label = android.text.SpannableString(countLine + "⟳")
+            label.setSpan(android.text.style.AbsoluteSizeSpan(24, true), countLine.length, label.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(android.text.style.StyleSpan(Typeface.BOLD), countLine.length, label.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            refreshButton.text = label
             return
         }
         val countText = "${channels.size}\nKÊNH\n"
@@ -1620,7 +1625,6 @@ class MainActivity : ComponentActivity() {
             row.addView(logo, LinearLayout.LayoutParams(dp(66), dp(54)))
             val label = text(channel.name, 20, true).apply { setTextColor(AppPalette.ink); gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, dp(6), 0) }
             row.addView(label, LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(text("▶", 23, true).apply { setTextColor(AppPalette.accent) }, LinearLayout.LayoutParams(dp(42), -2))
             channelRows.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
             if (listVisible && player != null && (index == currentChannel || (position == 0 && visiblePosition(currentChannel) < 0))) row.requestFocus()
         }
