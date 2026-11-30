@@ -97,6 +97,17 @@ data class Channel(val name: String, val url: String, val logo: String, val grou
 data class Place(val name: String, val latitude: Double, val longitude: Double)
 data class Province(val name: String, val latitude: Double, val longitude: Double, val communes: List<Place>)
 
+private object AppPalette {
+    val canvas = Color.rgb(233, 237, 243)
+    val surface = Color.WHITE
+    val panel = Color.rgb(246, 248, 251)
+    val border = Color.rgb(194, 205, 220)
+    val ink = Color.rgb(30, 40, 55)
+    val muted = Color.rgb(82, 98, 118)
+    val accent = Color.rgb(20, 91, 187)
+    val selection = Color.rgb(220, 233, 252)
+}
+
 class MainActivity : ComponentActivity() {
     private val prefs by lazy { getSharedPreferences("m3u_player", MODE_PRIVATE) }
     private val io = Executors.newSingleThreadExecutor()
@@ -146,6 +157,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var lastChannelButton: Button
     private lateinit var startupPrompt: TextView
     private var wideWeatherLayout = false
+    private var wideWeatherMaxWidthDp = 420
     private var currentChannel = -1
     private var selectedChannelGroup: String? = null
     private var selectedVideoResolution: Int? = null
@@ -232,8 +244,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun buildUi() {
-        root = FrameLayout(this).apply { setBackgroundColor(Color.rgb(39, 49, 35)); isFocusableInTouchMode = true }
-        playScreen = FrameLayout(this)
+        root = FrameLayout(this).apply { setBackgroundColor(AppPalette.canvas); isFocusableInTouchMode = true }
+        playScreen = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         video = PlayerView(this).apply {
             useController = true
             setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
@@ -245,9 +257,9 @@ class MainActivity : ComponentActivity() {
             setTextColor(Color.WHITE)
             setPadding(dp(7), dp(4), dp(7), dp(4))
             background = GradientDrawable().apply {
-                setColor(Color.argb(190, 40, 51, 36))
+                setColor(Color.rgb(37, 46, 58))
                 cornerRadius = dp(5).toFloat()
-                setStroke(dp(1), Color.rgb(88, 112, 62))
+                setStroke(dp(1), AppPalette.muted)
             }
             visibility = View.GONE
             contentDescription = "Độ phân giải và bitrate video"
@@ -264,22 +276,29 @@ class MainActivity : ComponentActivity() {
         homePanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(16), dp(24), 0)
-            setBackgroundColor(Color.rgb(39, 49, 35))
+            setBackgroundColor(AppPalette.canvas)
         }
         root.addView(homePanel, FrameLayout.LayoutParams(-1, -1))
         val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val headerWidthDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density
         val wideHeader = headerWidthDp >= 900
-        val compactHeader = headerWidthDp < 500
+        val compactHeader = headerWidthDp < 640
         val actionWidth = dp(if (compactHeader) 54 else 64)
         wideWeatherLayout = wideHeader
+        val wideDateWidth = if (headerWidthDp < 1000) 200 else 260
+        wideWeatherMaxWidthDp = (headerWidthDp.toInt() - 48 - 288 - wideDateWidth - 152 - 24).coerceIn(180, 420)
         settingsButton = button("⚙", 30).apply {
             setOnClickListener { showSettingsDialog() }
             contentDescription = "Cài đặt"
             background = actionButtonDrawable(false)
             setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
         }
-        val actionButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val actionButtons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = roundedSurface(AppPalette.panel, 16)
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+        }
         actionButtons.addView(settingsButton, LinearLayout.LayoutParams(actionWidth, dp(62)))
         channelGroupButton = button("☰", 27).apply {
             contentDescription = "Chọn nhóm kênh"
@@ -331,15 +350,13 @@ class MainActivity : ComponentActivity() {
         val spacer = Space(this)
         if (wideHeader) header.addView(spacer, LinearLayout.LayoutParams(0, 1, 1f))
         clockInfo = text("", 17, true).apply {
-            setTextColor(Color.WHITE); gravity = Gravity.END or Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END
-            maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; textSize = if (wideHeader) 17f else 12f
+            setTextColor(AppPalette.ink); gravity = Gravity.END or Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END
+            maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; textSize = if (wideHeader) 16f else 12f
         }
-        clockRow.addView(clockInfo, if (wideHeader) LinearLayout.LayoutParams(dp(300), -2) else LinearLayout.LayoutParams(0, -2, 1f))
+        clockRow.addView(clockInfo, if (wideHeader) LinearLayout.LayoutParams(dp(wideDateWidth), -2) else LinearLayout.LayoutParams(0, -2, 1f))
         timeInfo = text("", 36, true).apply {
-            setTextColor(Color.rgb(255, 238, 185)); gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(69, 88, 48)); cornerRadius = dp(12).toFloat(); setStroke(dp(2), Color.rgb(236, 91, 50))
-            }
+            setTextColor(AppPalette.ink); gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
+            background = roundedSurface(AppPalette.surface, 16)
             textSize = if (wideHeader) 47.5f else 38f
         }
         clockRow.addView(timeInfo, LinearLayout.LayoutParams(if (wideHeader) dp(152) else dp(120), if (wideHeader) dp(72) else dp(61)).apply { leftMargin = if (wideHeader) dp(12) else dp(6) })
@@ -358,10 +375,10 @@ class MainActivity : ComponentActivity() {
         val gridScroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
         channelGrid = GridLayout(this).apply { useDefaultMargins = false; alignmentMode = GridLayout.ALIGN_MARGINS }
         gridScroll.addView(channelGrid)
-        homePanel.addView(gridScroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        homePanel.addView(gridScroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
 
         startupPrompt = text("VUI LÒNG NHẤN OK ĐỂ NHẬP URL!", 26, false).apply {
-            setTextColor(Color.rgb(255, 232, 150))
+            setTextColor(AppPalette.ink)
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
             setPadding(dp(32), dp(12), dp(32), dp(12))
@@ -374,8 +391,7 @@ class MainActivity : ComponentActivity() {
         listPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(5), dp(24), dp(5))
-            background = GradientDrawable().apply { setColor(Color.rgb(40, 51, 36)); cornerRadius = dp(18).toFloat(); setStroke(dp(1), Color.rgb(54, 80, 38)) }
-            elevation = dp(8).toFloat()
+            background = roundedSurface(AppPalette.panel, 18)
         }
         val panelWidth = resources.displayMetrics.widthPixels
         val panelLp = FrameLayout.LayoutParams(panelWidth, -1, Gravity.END).apply { setMargins(0, dp(2), dp(12), dp(2)) }
@@ -479,14 +495,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun weatherLabel() = text("Đang cập nhật thời tiết…", 19, true).apply {
-        setTextColor(Color.WHITE)
+        setTextColor(AppPalette.ink)
         gravity = Gravity.CENTER
         textAlignment = View.TEXT_ALIGNMENT_CENTER
-        background = focusOutlineDrawable(false, 14, 0)
+        background = channelItemDrawable(false, 14)
         isFocusable = true
         isClickable = true
         contentDescription = "Chọn vị trí thời tiết"
-        setOnFocusChangeListener { view, focused -> view.background = focusOutlineDrawable(focused, 14, 0) }
+        setOnFocusChangeListener { view, focused -> view.background = channelItemDrawable(focused, 14) }
         setOnClickListener { showLocationDialog() }
     }
 
@@ -506,7 +522,7 @@ class MainActivity : ComponentActivity() {
     private fun showLocationDialog() {
         if (provinces.isEmpty()) { toast("Không đọc được danh sách vị trí."); return }
         val form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(8), dp(24), dp(8)) }
-        form.addView(text("TỈNH / THÀNH PHỐ", 16, true).apply { setTextColor(Color.WHITE) })
+        form.addView(text("TỈNH / THÀNH PHỐ", 16, true).apply { setTextColor(AppPalette.ink) })
         val provinceSpinner = Spinner(this).apply {
             background = locationSpinnerBackground(); setPopupBackgroundDrawable(locationPopupBackground())
             isFocusable = true; isFocusableInTouchMode = true
@@ -514,7 +530,7 @@ class MainActivity : ComponentActivity() {
         val provinceNames = provinces.map { shortPlace(it.name) }
         provinceSpinner.adapter = locationSpinnerAdapter(provinceNames)
         form.addView(provinceSpinner, LinearLayout.LayoutParams(-1, dp(56)))
-        form.addView(text("XÃ / PHƯỜNG", 16, true).apply { setTextColor(Color.WHITE); setPadding(0, dp(12), 0, 0) })
+        form.addView(text("XÃ / PHƯỜNG", 16, true).apply { setTextColor(AppPalette.ink); setPadding(0, dp(12), 0, 0) })
         val communeSpinner = Spinner(this).apply {
             background = locationSpinnerBackground(); setPopupBackgroundDrawable(locationPopupBackground())
             isFocusable = true; isFocusableInTouchMode = true
@@ -568,11 +584,11 @@ class MainActivity : ComponentActivity() {
         init { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View =
             (super.getView(position, convertView, parent) as TextView).apply {
-                setTextColor(Color.WHITE); textSize = 18f; setPadding(dp(12), dp(8), dp(42), dp(8)); isFocusable = false
+                setTextColor(AppPalette.ink); textSize = 18f; setPadding(dp(12), dp(8), dp(42), dp(8)); isFocusable = false
             }
         override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View =
             (super.getDropDownView(position, convertView, parent) as TextView).apply {
-                setTextColor(Color.rgb(255, 245, 214)); textSize = 18f; maxLines = 2; setSingleLine(false); ellipsize = null
+                setTextColor(AppPalette.ink); textSize = 18f; maxLines = 2; setSingleLine(false); ellipsize = null
                 gravity = Gravity.CENTER_VERTICAL; minHeight = dp(64)
                 layoutParams = android.widget.AbsListView.LayoutParams(-1, -2)
                 setPadding(dp(16), dp(16), dp(16), dp(16))
@@ -581,15 +597,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun locationPopupBackground() = GradientDrawable().apply {
-        setColor(Color.rgb(29, 39, 27)); cornerRadius = dp(10).toFloat()
-        setStroke(dp(1), Color.rgb(66, 88, 51))
+        setColor(AppPalette.panel); cornerRadius = dp(10).toFloat()
+        setStroke(dp(1), AppPalette.border)
     }
 
     private fun themedChoiceAdapter(
         items: Array<String>,
         singleChoice: Boolean = false,
-        textColor: Int = Color.rgb(255, 232, 150),
-        focusColor: Int = Color.rgb(238, 145, 54)
+        textColor: Int = AppPalette.ink,
+        focusColor: Int = AppPalette.accent
     ) = object : ArrayAdapter<String>(
         this,
         if (singleChoice) android.R.layout.simple_list_item_single_choice else android.R.layout.simple_list_item_1,
@@ -603,22 +619,22 @@ class MainActivity : ComponentActivity() {
                 if (this is CheckedTextView && singleChoice) {
                     checkMarkTintList = android.content.res.ColorStateList(
                         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                        intArrayOf(Color.rgb(255, 214, 79), Color.rgb(72, 82, 59))
+                        intArrayOf(AppPalette.accent, AppPalette.muted)
                     )
                 }
             }
     }
 
-    private fun selectionRowBackground(focusColor: Int = Color.rgb(238, 145, 54)) = object : Drawable() {
+    private fun selectionRowBackground(focusColor: Int = AppPalette.accent) = object : Drawable() {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private var highlighted = false
         override fun draw(canvas: Canvas) {
             val rect = RectF(bounds).apply { inset(dp(2).toFloat(), dp(2).toFloat()) }
             paint.style = Paint.Style.FILL
-            paint.color = if (highlighted) Color.rgb(70, 88, 48) else Color.rgb(40, 51, 36)
+            paint.color = if (highlighted) AppPalette.selection else AppPalette.panel
             canvas.drawRoundRect(rect, dp(8).toFloat(), dp(8).toFloat(), paint)
             paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(if (highlighted) 2 else 1).toFloat()
-            paint.color = if (highlighted) focusColor else Color.rgb(58, 76, 43)
+            paint.color = if (highlighted) focusColor else AppPalette.border
             canvas.drawRoundRect(rect, dp(8).toFloat(), dp(8).toFloat(), paint)
         }
         override fun onStateChange(state: IntArray): Boolean {
@@ -639,14 +655,14 @@ class MainActivity : ComponentActivity() {
         override fun draw(canvas: Canvas) {
             val rect = RectF(bounds)
             paint.style = Paint.Style.FILL
-            paint.color = if (focused) Color.rgb(55, 72, 42) else Color.rgb(40, 53, 36)
+            paint.color = if (focused) AppPalette.selection else AppPalette.panel
             canvas.drawRoundRect(rect, dp(8).toFloat(), dp(8).toFloat(), paint)
             if (focused) {
-                paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(3).toFloat(); paint.color = Color.rgb(238, 145, 54)
+                paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(3).toFloat(); paint.color = AppPalette.accent
                 val strokeRect = RectF(rect).apply { inset(dp(2).toFloat(), dp(2).toFloat()) }
                 canvas.drawRoundRect(strokeRect, dp(7).toFloat(), dp(7).toFloat(), paint)
             }
-            paint.style = Paint.Style.FILL; paint.color = Color.rgb(255, 214, 79)
+            paint.style = Paint.Style.FILL; paint.color = AppPalette.accent
             val cx = bounds.right - dp(18).toFloat(); val cy = bounds.centerY().toFloat()
             val arrow = Path().apply {
                 moveTo(cx - dp(6).toFloat(), cy - dp(3).toFloat())
@@ -698,7 +714,7 @@ class MainActivity : ComponentActivity() {
         val naturalWidth = measured + weatherInfo.paddingLeft + weatherInfo.paddingRight + dp(4)
         val screenWidth = resources.displayMetrics.widthPixels
         val maxWidth = if (wideWeatherLayout) {
-            (screenWidth - dp(538)).coerceAtLeast(dp(180)).coerceAtMost(dp(420))
+            dp(wideWeatherMaxWidthDp)
         } else (screenWidth - dp(48)).coerceAtLeast(dp(180))
         weatherInfo.maxWidth = maxWidth
         val params = weatherInfo.layoutParams as LinearLayout.LayoutParams
@@ -840,7 +856,7 @@ class MainActivity : ComponentActivity() {
         }
         val dialog = AlertDialog.Builder(this)
             .setTitle("NHÓM KÊNH")
-            .setAdapter(themedChoiceAdapter(choices.toTypedArray(), singleChoice = true, textColor = Color.WHITE)) { dialogInterface, which ->
+            .setAdapter(themedChoiceAdapter(choices.toTypedArray(), singleChoice = true, textColor = AppPalette.ink)) { dialogInterface, which ->
                 selectedChannelGroup = when {
                     which == 0 -> null
                     choices[which] == "Chưa phân nhóm" -> ""
@@ -854,7 +870,7 @@ class MainActivity : ComponentActivity() {
         dialog.show()
         dialog.listView.choiceMode = ListView.CHOICE_MODE_SINGLE
         dialog.listView.setItemChecked(selectedIndex, true)
-        applyDialogTheme(dialog, listTextColor = Color.WHITE)
+        applyDialogTheme(dialog, listTextColor = AppPalette.ink)
         resizeDialog(dialog, 0.6f)
     }
 
@@ -863,7 +879,7 @@ class MainActivity : ComponentActivity() {
         val checked = when (prefs.getInt("startup_action", 0)) { 1 -> 0; 2 -> 1; else -> 2 }
         AlertDialog.Builder(this).setTitle("CÀI ĐẶT TỰ PHÁT")
             .setSingleChoiceItems(
-                themedChoiceAdapter(options, singleChoice = true, textColor = Color.WHITE, focusColor = Color.rgb(255, 214, 79)),
+                themedChoiceAdapter(options, singleChoice = true, textColor = AppPalette.ink, focusColor = AppPalette.accent),
                 checked
             ) { dialog, which ->
                 when (which) {
@@ -877,7 +893,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             .setNegativeButton("ĐÓNG", null).create().also { dialog ->
-                dialog.show(); applyDialogTheme(dialog, listTextColor = Color.WHITE); resizeDialog(dialog, 0.6f)
+                dialog.show(); applyDialogTheme(dialog, listTextColor = AppPalette.ink); resizeDialog(dialog, 0.6f)
             }
     }
 
@@ -887,8 +903,8 @@ class MainActivity : ComponentActivity() {
             setSingleLine(true)
             setPadding(dp(12), dp(12), dp(12), dp(12))
             gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(128, 153, 91))
+            setTextColor(AppPalette.ink)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(AppPalette.accent)
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setText(prefs.getInt("startup_channel", 1).toString())
             setSelection(text.length)
@@ -992,14 +1008,12 @@ class MainActivity : ComponentActivity() {
         else if (attempts < 50) uiHandler.postDelayed({ focusHomeChannel(index, attempts + 1) }, 20L)
     }
 
-    private fun applyDialogTheme(dialog: AlertDialog, listTextColor: Int = Color.rgb(255, 232, 150)) {
-        dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
-            setColor(Color.rgb(40, 51, 36)); cornerRadius = dp(18).toFloat(); setStroke(dp(1), Color.rgb(66, 88, 51))
-        })
+    private fun applyDialogTheme(dialog: AlertDialog, listTextColor: Int = AppPalette.ink) {
+        dialog.window?.setBackgroundDrawable(roundedSurface(AppPalette.panel, 18))
         dialog.window?.decorView?.let { tintDialogText(it) }
         listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL).forEach { which ->
             dialog.getButton(which)?.apply {
-                setTextColor(Color.rgb(255, 238, 185))
+                setTextColor(AppPalette.ink)
                 background = dialogButtonDrawable()
                 minHeight = dp(48)
                 setPadding(dp(14), 0, dp(14), 0)
@@ -1007,7 +1021,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         dialog.listView?.let { list ->
-            list.setBackgroundColor(Color.rgb(40, 51, 36))
+            list.setBackgroundColor(AppPalette.panel)
             for (i in 0 until list.childCount) {
                 list.getChildAt(i)?.findViewById<TextView>(android.R.id.text1)?.setTextColor(listTextColor)
             }
@@ -1015,7 +1029,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun tintDialogText(view: View) {
-        if (view is TextView) view.setTextColor(Color.WHITE)
+        if (view is TextView) view.setTextColor(AppPalette.ink)
         if (view is android.view.ViewGroup) {
             for (index in 0 until view.childCount) tintDialogText(view.getChildAt(index))
         }
@@ -1023,9 +1037,9 @@ class MainActivity : ComponentActivity() {
 
     private fun dialogButtonDrawable() = StateListDrawable().apply {
         fun shape(focused: Boolean) = GradientDrawable().apply {
-            setColor(if (focused) Color.rgb(53, 68, 40) else Color.TRANSPARENT)
+            setColor(if (focused) AppPalette.selection else Color.TRANSPARENT)
             cornerRadius = dp(8).toFloat()
-            if (focused) setStroke(dp(2), Color.rgb(255, 214, 79))
+            if (focused) setStroke(dp(2), AppPalette.accent)
         }
         addState(intArrayOf(android.R.attr.state_focused), shape(true))
         addState(intArrayOf(android.R.attr.state_pressed), shape(true))
@@ -1058,12 +1072,12 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(12), dp(18), dp(16))
             addView(text(appInfo, 17, true).apply {
-                setTextColor(Color.rgb(255, 232, 150)); gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setTextColor(AppPalette.ink); gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
                 setPadding(dp(8), dp(4), dp(8), dp(16)); setLineSpacing(dp(3).toFloat(), 1f)
             }, LinearLayout.LayoutParams(-1, -2))
-            addView(View(this@MainActivity).apply { setBackgroundColor(Color.rgb(66, 88, 51)) }, LinearLayout.LayoutParams(-1, dp(1)))
+            addView(View(this@MainActivity).apply { setBackgroundColor(AppPalette.border) }, LinearLayout.LayoutParams(-1, dp(1)))
             addView(text(licenseContent, 14, false).apply {
-                setTextColor(Color.WHITE)
+                setTextColor(AppPalette.ink)
                 gravity = Gravity.START
                 textAlignment = View.TEXT_ALIGNMENT_GRAVITY
                 setPadding(dp(8), dp(14), dp(8), dp(4))
@@ -1143,8 +1157,8 @@ class MainActivity : ComponentActivity() {
         val savedUrl = sources.firstOrNull()?.value.orEmpty()
         val input = EditText(this).apply {
             textSize = 18f; setSingleLine(true); setPadding(dp(12), dp(12), dp(12), dp(12))
-            setTextColor(Color.WHITE); setHintTextColor(Color.rgb(185, 199, 166))
-            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(128, 153, 91))
+            setTextColor(AppPalette.ink); setHintTextColor(AppPalette.muted)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(AppPalette.accent)
             setText("https://")
             setSelection(text.length)
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
@@ -1171,20 +1185,20 @@ class MainActivity : ComponentActivity() {
             textSize = 16f
             setSingleLine(true)
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.rgb(169, 178, 157))
+            setTextColor(AppPalette.ink)
+            setHintTextColor(AppPalette.muted)
             this.hint = hint
             background = GradientDrawable().apply {
-                setColor(Color.rgb(19, 25, 18))
+                setColor(AppPalette.surface)
                 cornerRadius = dp(8).toFloat()
-                setStroke(dp(1), Color.rgb(145, 39, 27))
+                setStroke(dp(1), AppPalette.border)
             }
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
         }
         val playlistInput = urlInput("https://example.com/playlist.m3u")
         val streamInput = urlInput("https://example.com/live/stream.m3u8")
         fun actionButton(label: String, onClick: () -> Unit) = button(label, 15).apply {
-            setTextColor(Color.WHITE)
+            setTextColor(AppPalette.ink)
             background = actionButtonDrawable(false)
             setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
             setOnClickListener { onClick() }
@@ -1193,18 +1207,18 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(14), dp(18), dp(14))
             background = GradientDrawable().apply {
-                setColor(Color.rgb(29, 39, 27))
+                setColor(AppPalette.panel)
                 cornerRadius = dp(14).toFloat()
-                setStroke(dp(1), Color.rgb(100, 96, 82))
+                setStroke(dp(1), AppPalette.border)
             }
         }
         container.addView(text("📺 NHẬP LINK .M3U HOẶC .M3U8", 19, true).apply {
-            setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(12))
+            setTextColor(AppPalette.ink); gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(12))
         }, LinearLayout.LayoutParams(-1, -2))
 
         fun addEntry(label: String, input: EditText, onSubmit: (String) -> Unit) {
             container.addView(text(label, 14, true).apply {
-                setTextColor(Color.rgb(255, 232, 150)); setPadding(dp(2), dp(7), 0, dp(5))
+                setTextColor(AppPalette.ink); setPadding(dp(2), dp(7), 0, dp(5))
             }, LinearLayout.LayoutParams(-1, -2))
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             row.addView(input, LinearLayout.LayoutParams(0, dp(48), 1f))
@@ -1452,7 +1466,7 @@ class MainActivity : ComponentActivity() {
         val countText = "${channels.size}\nKÊNH\n"
         val label = android.text.SpannableString(countText + "⟳")
         label.setSpan(android.text.style.RelativeSizeSpan(1.5f), 0, countText.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        label.setSpan(android.text.style.ForegroundColorSpan(Color.rgb(255, 238, 185)), 0, countText.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        label.setSpan(android.text.style.ForegroundColorSpan(AppPalette.ink), 0, countText.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         val channelLabelStart = countText.indexOf("KÊNH")
         label.setSpan(object : android.text.style.LineHeightSpan {
             override fun chooseHeight(text: CharSequence, start: Int, end: Int, spanstartv: Int, v: Int, fm: Paint.FontMetricsInt) {
@@ -1493,11 +1507,12 @@ class MainActivity : ComponentActivity() {
                 setPadding(dp(8), dp(5), dp(8), dp(5))
                 contentDescription = "Logo ${channel.name}"
                 setImageResource(android.R.drawable.ic_media_play)
+                drawable?.mutate()?.setTint(AppPalette.muted)
             }
             if (channel.logo.isNotBlank()) loadLogo(channel.logo, gridLogo)
             card.addView(gridLogo, LinearLayout.LayoutParams(-1, dp(82)))
             card.addView(text(channel.name, 19, true).apply {
-                setTextColor(Color.WHITE); maxLines = 2; gravity = Gravity.CENTER; setPadding(dp(3), dp(7), dp(3), 0)
+                setTextColor(AppPalette.ink); maxLines = 2; gravity = Gravity.CENTER; setPadding(dp(3), dp(7), dp(3), 0)
             }, LinearLayout.LayoutParams(-1, dp(58)))
             val gridLp = GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f)).apply {
                 width = 0; height = dp(166); setMargins(dp(7), dp(7), dp(7), dp(7))
@@ -1519,12 +1534,13 @@ class MainActivity : ComponentActivity() {
                 setPadding(dp(5), dp(3), dp(5), dp(3))
                 contentDescription = "Logo ${channel.name}"
                 setImageResource(android.R.drawable.ic_media_play)
+                drawable?.mutate()?.setTint(AppPalette.muted)
             }
             if (channel.logo.isNotBlank()) loadLogo(channel.logo, logo)
             row.addView(logo, LinearLayout.LayoutParams(dp(66), dp(54)))
-            val label = text(channel.name, 20, true).apply { setTextColor(Color.WHITE); maxLines = 2; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, dp(6), 0) }
+            val label = text(channel.name, 20, true).apply { setTextColor(AppPalette.ink); maxLines = 2; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, dp(6), 0) }
             row.addView(label, LinearLayout.LayoutParams(0, dp(64), 1f))
-            row.addView(text("▶", 23, true).apply { setTextColor(Color.rgb(205, 214, 147)) }, LinearLayout.LayoutParams(dp(42), -2))
+            row.addView(text("▶", 23, true).apply { setTextColor(AppPalette.accent) }, LinearLayout.LayoutParams(dp(42), -2))
             channelRows.addView(row, LinearLayout.LayoutParams(-1, dp(72)).apply { bottomMargin = dp(6) })
             if (listVisible && player != null && (index == currentChannel || (position == 0 && visiblePosition(currentChannel) < 0))) row.requestFocus()
         }
@@ -1843,8 +1859,6 @@ class MainActivity : ComponentActivity() {
         listVisible = false
         listPanel.visibility = View.GONE
         homePanel.visibility = View.VISIBLE
-        channelRows.childrenAt().forEach { it.background = channelItemDrawable(false, 12) }
-        channelGrid.childrenAt().forEach { it.background = channelItemDrawable(false, 16) }
         val gridPosition = visiblePosition(currentChannel)
         if (gridPosition >= 0) channelGrid.getChildAt(gridPosition)?.requestFocus()
         else (homePanel.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus()
@@ -1973,22 +1987,24 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun text(value: String, size: Int, bold: Boolean) = TextView(this).apply { text = value; textSize = size.toFloat(); if (bold) typeface = Typeface.DEFAULT_BOLD }
-    private fun button(value: String, size: Int) = Button(this).apply { text = value; textSize = size.toFloat(); isAllCaps = false; minHeight = dp(48); setTextColor(Color.WHITE); background = GradientDrawable().apply { setColor(Color.rgb(82, 108, 58)); cornerRadius = dp(10).toFloat() }; stateListAnimator = null }
-    private fun focusOutlineDrawable(focused: Boolean, radiusDp: Int, baseStrokeDp: Int) = GradientDrawable().apply {
-        setColor(Color.TRANSPARENT)
-        cornerRadius = dp(radiusDp).toFloat()
-        if (focused) setStroke(dp(3), Color.rgb(238, 145, 54)) else if (baseStrokeDp > 0) setStroke(dp(baseStrokeDp), Color.rgb(54, 80, 38))
+    private fun button(value: String, size: Int) = Button(this).apply {
+        text = value
+        textSize = size.toFloat()
+        isAllCaps = false
+        minHeight = dp(48)
+        setTextColor(AppPalette.ink)
+        stateListAnimator = null
     }
-    private fun actionButtonDrawable(focused: Boolean, fillColor: Int = Color.rgb(69, 88, 48)) = GradientDrawable().apply {
+    private fun roundedSurface(fillColor: Int, radiusDp: Int, focused: Boolean = false) = GradientDrawable().apply {
         setColor(fillColor)
-        cornerRadius = dp(12).toFloat()
-        if (focused) setStroke(dp(3), Color.rgb(238, 145, 54))
-    }
-    private fun channelItemDrawable(focused: Boolean, radiusDp: Int) = GradientDrawable().apply {
-        setColor(if (focused) Color.rgb(97, 52, 16) else Color.TRANSPARENT)
         cornerRadius = dp(radiusDp).toFloat()
-        setStroke(dp(if (focused) 3 else 1), if (focused) Color.rgb(239, 155, 68) else Color.rgb(54, 80, 38))
+        setStroke(dp(if (focused) 3 else 1), if (focused) AppPalette.accent else AppPalette.border)
     }
+    private fun actionButtonDrawable(focused: Boolean, fillColor: Int = AppPalette.surface) =
+        roundedSurface(fillColor, 12, focused)
+
+    private fun channelItemDrawable(focused: Boolean, radiusDp: Int) =
+        roundedSurface(if (focused) AppPalette.selection else AppPalette.surface, radiusDp, focused)
     private fun isDirectMediaUrl(value: String): Boolean {
         val lower = value.lowercase(Locale.ROOT)
         val path = lower.substringBefore('?')
@@ -1997,5 +2013,4 @@ class MainActivity : ComponentActivity() {
     }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun toast(value: String) = Toast.makeText(this, value, Toast.LENGTH_LONG).show()
-    private fun android.view.ViewGroup.childrenAt() = (0 until childCount).map { getChildAt(it) }
 }
