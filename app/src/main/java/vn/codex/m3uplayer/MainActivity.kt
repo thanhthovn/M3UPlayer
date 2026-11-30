@@ -101,6 +101,7 @@ data class Province(val name: String, val latitude: Double, val longitude: Doubl
 private object AppPalette {
     val canvas = Color.rgb(211, 218, 229)
     val surface = Color.rgb(229, 234, 242)
+    val channelSurface = Color.rgb(215, 223, 235)
     val panel = Color.rgb(223, 229, 239)
     val border = Color.rgb(176, 189, 208)
     val ink = Color.rgb(30, 40, 55)
@@ -544,12 +545,14 @@ class MainActivity : ComponentActivity() {
         setTextColor(AppPalette.ink)
         gravity = Gravity.CENTER
         textAlignment = View.TEXT_ALIGNMENT_CENTER
-        background = channelItemDrawable(false, 14)
+        background = roundedSurface(AppPalette.surface, 14)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
         isFocusable = true
         isClickable = true
         contentDescription = "Chọn vị trí thời tiết"
-        setOnFocusChangeListener { view, focused -> view.background = channelItemDrawable(focused, 14) }
+        setOnFocusChangeListener { view, focused ->
+            view.background = roundedSurface(if (focused) AppPalette.selection else AppPalette.surface, 14, focused)
+        }
         setOnClickListener { showLocationDialog() }
     }
 
@@ -1545,6 +1548,7 @@ class MainActivity : ComponentActivity() {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
+                minimumHeight = dp(if (compactHeader) 146 else 166)
                 setPadding(dp(10), dp(10), dp(10), dp(8))
                 background = channelItemDrawable(false, 16)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
@@ -1565,17 +1569,23 @@ class MainActivity : ComponentActivity() {
                 drawable?.mutate()?.setTint(AppPalette.muted)
             }
             if (channel.logo.isNotBlank()) loadLogo(channel.logo, gridLogo)
-            card.addView(gridLogo, LinearLayout.LayoutParams(-1, dp(82)))
-            card.addView(text(channel.name, 19, true).apply {
-                setTextColor(AppPalette.ink); maxLines = 2; gravity = Gravity.CENTER; setPadding(dp(3), dp(7), dp(3), 0)
-            }, LinearLayout.LayoutParams(-1, dp(58)))
-            val gridLp = GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f)).apply {
-                width = 0; height = dp(166); setMargins(dp(7), dp(7), dp(7), dp(7))
+            card.addView(gridLogo, LinearLayout.LayoutParams(-1, dp(if (compactHeader) 66 else 82)))
+            card.addView(text(channel.name, if (compactHeader) 15 else 19, true).apply {
+                setTextColor(AppPalette.ink)
+                gravity = Gravity.CENTER
+                setPadding(dp(3), dp(7), dp(3), 0)
+            }, LinearLayout.LayoutParams(-1, -2))
+            val gridLp = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL),
+                GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            ).apply {
+                width = 0; height = -2; setMargins(dp(7), dp(7), dp(7), dp(7))
             }
             channelGrid.addView(card, gridLp)
 
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(5), dp(8), dp(5))
+                minimumHeight = dp(72)
                 background = channelItemDrawable(false, 12)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
                 isFocusable = true; isClickable = true
@@ -1594,10 +1604,10 @@ class MainActivity : ComponentActivity() {
             }
             if (channel.logo.isNotBlank()) loadLogo(channel.logo, logo)
             row.addView(logo, LinearLayout.LayoutParams(dp(66), dp(54)))
-            val label = text(channel.name, 20, true).apply { setTextColor(AppPalette.ink); maxLines = 2; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, dp(6), 0) }
-            row.addView(label, LinearLayout.LayoutParams(0, dp(64), 1f))
+            val label = text(channel.name, 20, true).apply { setTextColor(AppPalette.ink); gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, dp(6), 0) }
+            row.addView(label, LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(text("▶", 23, true).apply { setTextColor(AppPalette.accent) }, LinearLayout.LayoutParams(dp(42), -2))
-            channelRows.addView(row, LinearLayout.LayoutParams(-1, dp(72)).apply { bottomMargin = dp(6) })
+            channelRows.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
             if (listVisible && player != null && (index == currentChannel || (position == 0 && visiblePosition(currentChannel) < 0))) row.requestFocus()
         }
         if (start == 0 && player == null) channelGrid.getChildAt(visiblePosition(currentChannel).takeIf { it >= 0 } ?: 0)?.requestFocus()
@@ -2078,7 +2088,7 @@ class MainActivity : ComponentActivity() {
         roundedSurface(fillColor, 12, focused)
 
     private fun channelItemDrawable(focused: Boolean, radiusDp: Int) =
-        roundedSurface(if (focused) AppPalette.selection else AppPalette.surface, radiusDp, focused)
+        roundedSurface(if (focused) AppPalette.selection else AppPalette.channelSurface, radiusDp, focused)
     private fun isDirectMediaUrl(value: String): Boolean {
         val lower = value.lowercase(Locale.ROOT)
         val path = lower.substringBefore('?')
