@@ -341,8 +341,10 @@ class MainActivity : ComponentActivity() {
         settingsButton = button("⚙", if (compactHeader) 24 else 30).apply {
             setOnClickListener { showSettingsDialog() }
             contentDescription = "Cài đặt"
-            background = actionButtonDrawable(false)
-            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
+            val settingsRed = Color.rgb(190, 57, 71)
+            setTextColor(Color.WHITE)
+            background = actionButtonDrawable(false, settingsRed)
+            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused, settingsRed) }
         }
         val actionButtons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -2088,6 +2090,7 @@ class MainActivity : ComponentActivity() {
         isAllCaps = false
         minHeight = dp(48)
         setTextColor(AppPalette.ink)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
         stateListAnimator = null
     }
     private fun roundedSurface(fillColor: Int, radiusDp: Int, focused: Boolean = false) = GradientDrawable().apply {
