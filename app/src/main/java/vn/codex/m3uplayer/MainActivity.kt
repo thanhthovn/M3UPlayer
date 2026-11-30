@@ -21,6 +21,7 @@ import android.os.Looper
 import android.util.LruCache
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.SoundEffectConstants
 import android.view.View
 import android.view.WindowManager
 import android.widget.*
@@ -1865,7 +1866,15 @@ class MainActivity : ComponentActivity() {
             val moveOneChannel = !gridDirectionLongPressed && !event.isCanceled && isChannelGridFocused()
             gridDirectionLongPressed = false
             if (moveOneChannel) {
-                currentFocus?.focusSearch(heldDirection)?.requestFocus(heldDirection)
+                val next = currentFocus?.focusSearch(heldDirection)
+                if (next?.requestFocus(heldDirection) == true) {
+                    val sound = if (heldDirection == View.FOCUS_LEFT) {
+                        SoundEffectConstants.NAVIGATION_LEFT
+                    } else {
+                        SoundEffectConstants.NAVIGATION_RIGHT
+                    }
+                    next.playSoundEffect(sound)
+                }
             }
             return true
         }
