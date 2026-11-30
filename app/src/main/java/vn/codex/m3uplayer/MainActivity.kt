@@ -173,12 +173,12 @@ class MainActivity : ComponentActivity() {
             .build()
     }
     private val uiHandler = Handler(Looper.getMainLooper())
-    private var heldGridDirection: KeyEvent? = null
+    private var heldGridDirection: Int? = null
     private var gridDirectionLongPressed = false
     private val jumpFromChannelGrid = Runnable {
-        val key = heldGridDirection
-        if (key != null && window.decorView.hasWindowFocus() && isChannelGridFocused()) {
-            val target = if (key.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) settingsButton else weatherInfo
+        val direction = heldGridDirection
+        if (direction != null && window.decorView.hasWindowFocus() && isChannelGridFocused()) {
+            val target = if (direction == View.FOCUS_LEFT) settingsButton else weatherInfo
             gridDirectionLongPressed = target.requestFocus()
         }
     }
@@ -1853,29 +1853,31 @@ class MainActivity : ComponentActivity() {
         player == null && homePanel.isShown && currentFocus?.parent === channelGrid
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val direction = when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> View.FOCUS_LEFT
+            KeyEvent.KEYCODE_DPAD_RIGHT -> View.FOCUS_RIGHT
+            else -> null
+        }
         val heldDirection = heldGridDirection
-        if (heldDirection != null && heldDirection.keyCode == event.keyCode && event.action == KeyEvent.ACTION_UP) {
+        if (heldDirection != null && heldDirection == direction && event.action == KeyEvent.ACTION_UP) {
             uiHandler.removeCallbacks(jumpFromChannelGrid)
             heldGridDirection = null
             val moveOneChannel = !gridDirectionLongPressed && !event.isCanceled && isChannelGridFocused()
             gridDirectionLongPressed = false
             if (moveOneChannel) {
-                super.dispatchKeyEvent(heldDirection)
-                super.dispatchKeyEvent(event)
+                currentFocus?.focusSearch(heldDirection)?.requestFocus(heldDirection)
             }
             return true
         }
         if (event.action == KeyEvent.ACTION_DOWN) {
-            if (heldDirection?.keyCode == event.keyCode && event.repeatCount > 0) return true
+            if (heldDirection != null && heldDirection == direction && event.repeatCount > 0) return true
             if (heldDirection != null) {
                 uiHandler.removeCallbacks(jumpFromChannelGrid)
                 heldGridDirection = null
                 gridDirectionLongPressed = false
             }
-            if (event.repeatCount == 0 && isChannelGridFocused() &&
-                (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
-            ) {
-                heldGridDirection = KeyEvent(event)
+            if (direction != null && event.repeatCount == 0 && isChannelGridFocused()) {
+                heldGridDirection = direction
                 uiHandler.postDelayed(jumpFromChannelGrid, 600L)
                 return true
             }
