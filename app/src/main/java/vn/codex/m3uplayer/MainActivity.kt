@@ -329,7 +329,6 @@ class MainActivity : ComponentActivity() {
         listPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(2), dp(5), dp(2), dp(5))
-            background = roundedSurface(palette.panel, 18)
         }
         val panelWidth = resources.displayMetrics.widthPixels
         val panelLp = FrameLayout.LayoutParams(panelWidth, -1, Gravity.END).apply { setMargins(0, dp(2), dp(12), dp(2)) }
@@ -931,7 +930,6 @@ class MainActivity : ComponentActivity() {
         root.setBackgroundColor(palette.canvas)
         homePanel.setBackgroundColor(palette.canvas)
         startupPrompt.setTextColor(palette.ink)
-        listPanel.background = roundedSurface(palette.panel, 18)
         rebuildHomeHeader(resources.configuration)
         renderChannels()
     }
@@ -1661,7 +1659,12 @@ class MainActivity : ComponentActivity() {
             }
             if (channel.logo.isNotBlank()) loadLogo(channel.logo, logo)
             row.addView(logo, LinearLayout.LayoutParams(dp(66), dp(54)))
-            val label = text(channel.name, 20, true).apply { setTextColor(palette.ink); gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), 0, dp(6), 0) }
+            val label = text(channel.name, 20, true).apply {
+                setTextColor(palette.ink)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), 0, dp(6), 0)
+                if (appTheme == AppTheme.MILITARY) setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.BLACK)
+            }
             row.addView(label, LinearLayout.LayoutParams(0, -2, 1f))
             channelRows.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
             if (listVisible && player != null && (index == currentChannel || (position == 0 && visiblePosition(currentChannel) < 0))) row.requestFocus()
