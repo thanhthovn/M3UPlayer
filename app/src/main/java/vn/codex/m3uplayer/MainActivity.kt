@@ -98,14 +98,14 @@ data class Place(val name: String, val latitude: Double, val longitude: Double)
 data class Province(val name: String, val latitude: Double, val longitude: Double, val communes: List<Place>)
 
 private object AppPalette {
-    val canvas = Color.rgb(233, 237, 243)
-    val surface = Color.WHITE
-    val panel = Color.rgb(246, 248, 251)
-    val border = Color.rgb(194, 205, 220)
+    val canvas = Color.rgb(211, 218, 229)
+    val surface = Color.rgb(229, 234, 242)
+    val panel = Color.rgb(223, 229, 239)
+    val border = Color.rgb(176, 189, 208)
     val ink = Color.rgb(30, 40, 55)
     val muted = Color.rgb(82, 98, 118)
     val accent = Color.rgb(20, 91, 187)
-    val selection = Color.rgb(220, 233, 252)
+    val selection = Color.rgb(202, 218, 242)
 }
 
 class MainActivity : ComponentActivity() {
@@ -499,6 +499,7 @@ class MainActivity : ComponentActivity() {
         gravity = Gravity.CENTER
         textAlignment = View.TEXT_ALIGNMENT_CENTER
         background = channelItemDrawable(false, 14)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
         isFocusable = true
         isClickable = true
         contentDescription = "Chọn vị trí thời tiết"
@@ -1493,6 +1494,7 @@ class MainActivity : ComponentActivity() {
                 gravity = Gravity.CENTER
                 setPadding(dp(10), dp(10), dp(10), dp(8))
                 background = channelItemDrawable(false, 16)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
                 isFocusable = true
                 isClickable = true
                 contentDescription = "Phát kênh ${channel.name}"
@@ -1522,6 +1524,7 @@ class MainActivity : ComponentActivity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(5), dp(8), dp(5))
                 background = channelItemDrawable(false, 12)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
                 isFocusable = true; isClickable = true
                 setOnClickListener { playChannel(index) }
                 setOnFocusChangeListener { view, focused ->

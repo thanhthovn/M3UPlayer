@@ -2,7 +2,7 @@
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorAccent">#145BBB</item>
         <item name="android:colorControlActivated">#145BBB</item>
-        <item name="android:navigationBarColor">#E9EDF3</item>
+        <item name="android:navigationBarColor">#D3DAE5</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>
