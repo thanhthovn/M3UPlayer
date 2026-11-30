@@ -1,6 +1,7 @@
 package vn.codex.m3uplayer
 
 import android.app.AlertDialog
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -147,6 +148,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var numericChannelOverlay: OutlinedNumberView
     private lateinit var qualityInfo: TextView
     private lateinit var homePanel: LinearLayout
+    private lateinit var homeHeader: LinearLayout
     private lateinit var channelGrid: GridLayout
     private lateinit var clockInfo: TextView
     private lateinit var timeInfo: TextView
@@ -157,6 +159,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var lastChannelButton: Button
     private lateinit var startupPrompt: TextView
     private var wideWeatherLayout = false
+    private var compactHeader = false
     private var wideWeatherMaxWidthDp = 420
     private var currentChannel = -1
     private var selectedChannelGroup: String? = null
@@ -279,99 +282,10 @@ class MainActivity : ComponentActivity() {
             setBackgroundColor(AppPalette.canvas)
         }
         root.addView(homePanel, FrameLayout.LayoutParams(-1, -1))
-        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val headerWidthDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density
-        val wideHeader = headerWidthDp >= 900
-        val compactHeader = headerWidthDp < 640
-        val actionWidth = dp(if (compactHeader) 54 else 64)
-        wideWeatherLayout = wideHeader
-        val wideDateWidth = if (headerWidthDp < 1000) 200 else 260
-        wideWeatherMaxWidthDp = (headerWidthDp.toInt() - 48 - 288 - wideDateWidth - 152 - 24).coerceIn(180, 420)
-        settingsButton = button("⚙", 30).apply {
-            setOnClickListener { showSettingsDialog() }
-            contentDescription = "Cài đặt"
-            background = actionButtonDrawable(false)
-            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
-        }
-        val actionButtons = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = roundedSurface(AppPalette.panel, 16)
-            setPadding(dp(4), dp(4), dp(4), dp(4))
-        }
-        actionButtons.addView(settingsButton, LinearLayout.LayoutParams(actionWidth, dp(62)))
-        channelGroupButton = button("☰", 27).apply {
-            contentDescription = "Chọn nhóm kênh"
-            setOnClickListener { showChannelGroupDialog() }
-            background = actionButtonDrawable(false)
-            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
-            visibility = View.GONE
-        }
-        actionButtons.addView(channelGroupButton, LinearLayout.LayoutParams(actionWidth, dp(62)).apply { leftMargin = dp(8) })
-        refreshButton = button("⟳", 34).apply {
-            setOnClickListener {
-                if (temporaryPlaylistActive || sources.isNotEmpty()) loadPlaylist(manual = true)
-                else showUrlDialog()
-            }
-            setOnLongClickListener { showTemporaryLinkDialog(); true }
-            background = actionButtonDrawable(false)
-            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
-            gravity = Gravity.CENTER
-            textSize = 9f
-            includeFontPadding = false
-            maxLines = 3
-            setPadding(dp(2), 0, dp(2), 0)
-        }
-        updateRefreshButtonCount()
-        actionButtons.addView(refreshButton, LinearLayout.LayoutParams(actionWidth, dp(62)).apply { leftMargin = dp(8) })
-        lastChannelButton = button("⚽", 26).apply {
-            contentDescription = "Làm mới playlist và phát kênh cuối"
-            val paleYellow = Color.rgb(240, 224, 163)
-            setTextColor(Color.rgb(48, 42, 23))
-            setOnClickListener {
-                if (channels.isNotEmpty() && refreshButton.isEnabled) {
-                    val temporarySource = temporaryPlaylistSource
-                    loadPlaylist(
-                        sourceOverride = temporarySource,
-                        temporary = temporarySource != null,
-                        playLastAfterRefresh = true
-                    )
-                }
-            }
-            background = actionButtonDrawable(false, paleYellow)
-            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused, paleYellow) }
-            visibility = View.GONE
-        }
-        actionButtons.addView(lastChannelButton, LinearLayout.LayoutParams(actionWidth, dp(62)).apply { leftMargin = dp(8) })
-        header.addView(actionButtons)
-        val clockRow = if (compactHeader) {
-            LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        } else header
-        val spacer = Space(this)
-        if (wideHeader) header.addView(spacer, LinearLayout.LayoutParams(0, 1, 1f))
-        clockInfo = text("", 17, true).apply {
-            setTextColor(AppPalette.ink); gravity = Gravity.END or Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END
-            maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; textSize = if (wideHeader) 16f else 12f
-        }
-        clockRow.addView(clockInfo, if (wideHeader) LinearLayout.LayoutParams(dp(wideDateWidth), -2) else LinearLayout.LayoutParams(0, -2, 1f))
-        timeInfo = text("", 36, true).apply {
-            setTextColor(AppPalette.ink); gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
-            background = roundedSurface(AppPalette.surface, 16)
-            textSize = if (wideHeader) 47.5f else 38f
-        }
-        clockRow.addView(timeInfo, LinearLayout.LayoutParams(if (wideHeader) dp(152) else dp(120), if (wideHeader) dp(72) else dp(61)).apply { leftMargin = if (wideHeader) dp(12) else dp(6) })
-        if (wideHeader) {
-            weatherInfo = weatherLabel().apply { textSize = 16f; maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(16), dp(10), dp(16), dp(10)) }
-            header.addView(weatherInfo, LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(88)).apply { leftMargin = dp(12) })
-            homePanel.addView(header)
-        } else {
-            homePanel.addView(header)
-            if (compactHeader) {
-                homePanel.addView(clockRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-            }
-            weatherInfo = weatherLabel().apply { textSize = 15f; maxLines = 4; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(14), dp(10), dp(14), dp(10)) }
-            homePanel.addView(weatherInfo, LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(96)).apply { topMargin = dp(8); gravity = Gravity.END })
-        }
+        homeHeader = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        homePanel.addView(homeHeader, LinearLayout.LayoutParams(-1, -2))
+        buildHomeHeader(resources.configuration)
+
         val gridScroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
         channelGrid = GridLayout(this).apply { useDefaultMargins = false; alignmentMode = GridLayout.ALIGN_MARGINS }
         gridScroll.addView(channelGrid)
@@ -403,6 +317,138 @@ class MainActivity : ComponentActivity() {
         listPanel.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.requestFocus()
         setContentView(root)
+    }
+
+    private fun buildHomeHeader(configuration: Configuration) {
+        val headerWidthDp = configuration.screenWidthDp
+        compactHeader = headerWidthDp < 640 || configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        val wideHeader = !compactHeader && headerWidthDp >= 900
+        val sidePadding = dp(if (compactHeader) 12 else 24)
+        homePanel.setPadding(sidePadding, dp(if (compactHeader) 8 else 16), sidePadding, 0)
+        homeHeader.removeAllViews()
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        wideWeatherLayout = wideHeader
+        val wideDateWidth = if (headerWidthDp < 1000) 200 else 260
+        wideWeatherMaxWidthDp = (headerWidthDp - 48 - 288 - wideDateWidth - 152 - 24).coerceIn(180, 420)
+        fun actionLayout(first: Boolean = false) = if (compactHeader) {
+            LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = if (first) 0 else dp(4) }
+        } else {
+            LinearLayout.LayoutParams(dp(64), dp(62)).apply { leftMargin = if (first) 0 else dp(8) }
+        }
+        settingsButton = button("⚙", if (compactHeader) 24 else 30).apply {
+            setOnClickListener { showSettingsDialog() }
+            contentDescription = "Cài đặt"
+            background = actionButtonDrawable(false)
+            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
+        }
+        val actionButtons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = roundedSurface(AppPalette.panel, 16)
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+        }
+        actionButtons.addView(settingsButton, actionLayout(first = true))
+        channelGroupButton = button("☰", if (compactHeader) 22 else 27).apply {
+            contentDescription = "Chọn nhóm kênh"
+            setOnClickListener { showChannelGroupDialog() }
+            background = actionButtonDrawable(false)
+            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
+            visibility = View.GONE
+        }
+        actionButtons.addView(channelGroupButton, actionLayout())
+        refreshButton = button("⟳", 34).apply {
+            setOnClickListener {
+                if (temporaryPlaylistActive || sources.isNotEmpty()) loadPlaylist(manual = true)
+                else showUrlDialog()
+            }
+            setOnLongClickListener { showTemporaryLinkDialog(); true }
+            background = actionButtonDrawable(false)
+            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused) }
+            gravity = Gravity.CENTER
+            textSize = if (compactHeader) 13f else 9f
+            includeFontPadding = false
+            maxLines = if (compactHeader) 1 else 3
+            setPadding(dp(2), 0, dp(2), 0)
+        }
+        actionButtons.addView(refreshButton, actionLayout())
+        lastChannelButton = button("⚽", if (compactHeader) 22 else 26).apply {
+            contentDescription = "Làm mới playlist và phát kênh cuối"
+            val paleYellow = Color.rgb(240, 224, 163)
+            setTextColor(Color.rgb(48, 42, 23))
+            setOnClickListener {
+                if (channels.isNotEmpty() && refreshButton.isEnabled) {
+                    val temporarySource = temporaryPlaylistSource
+                    loadPlaylist(
+                        sourceOverride = temporarySource,
+                        temporary = temporarySource != null,
+                        playLastAfterRefresh = true
+                    )
+                }
+            }
+            background = actionButtonDrawable(false, paleYellow)
+            setOnFocusChangeListener { view, focused -> view.background = actionButtonDrawable(focused, paleYellow) }
+            visibility = View.GONE
+        }
+        actionButtons.addView(lastChannelButton, actionLayout())
+        updatePlaylistButtons()
+        if (compactHeader) {
+            homeHeader.addView(actionButtons, LinearLayout.LayoutParams(-1, -2))
+            addCompactHomeStatus()
+            return
+        }
+        header.addView(actionButtons)
+        val spacer = Space(this)
+        if (wideHeader) header.addView(spacer, LinearLayout.LayoutParams(0, 1, 1f))
+        clockInfo = text("", 17, true).apply {
+            setTextColor(AppPalette.ink); gravity = Gravity.END or Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END
+            maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; textSize = if (wideHeader) 16f else 12f
+        }
+        header.addView(clockInfo, if (wideHeader) LinearLayout.LayoutParams(dp(wideDateWidth), -2) else LinearLayout.LayoutParams(0, -2, 1f))
+        timeInfo = text("", 36, true).apply {
+            setTextColor(AppPalette.ink); gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
+            background = roundedSurface(AppPalette.surface, 16)
+            textSize = if (wideHeader) 47.5f else 38f
+        }
+        header.addView(timeInfo, LinearLayout.LayoutParams(if (wideHeader) dp(152) else dp(120), if (wideHeader) dp(72) else dp(61)).apply { leftMargin = if (wideHeader) dp(12) else dp(6) })
+        if (wideHeader) {
+            weatherInfo = weatherLabel().apply { textSize = 16f; maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(16), dp(10), dp(16), dp(10)) }
+            header.addView(weatherInfo, LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(88)).apply { leftMargin = dp(12) })
+            homeHeader.addView(header)
+        } else {
+            homeHeader.addView(header)
+            weatherInfo = weatherLabel().apply { textSize = 15f; maxLines = 4; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(14), dp(10), dp(14), dp(10)) }
+            homeHeader.addView(weatherInfo, LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(96)).apply { topMargin = dp(8); gravity = Gravity.END })
+        }
+    }
+
+    private fun addCompactHomeStatus() {
+        val status = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val dateCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = roundedSurface(AppPalette.surface, 14)
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+            minimumHeight = dp(96)
+        }
+        timeInfo = text("", 28, true).apply {
+            setTextColor(AppPalette.ink)
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+        }
+        clockInfo = text("", 11, true).apply {
+            setTextColor(AppPalette.ink)
+            gravity = Gravity.CENTER
+        }
+        dateCard.addView(timeInfo, LinearLayout.LayoutParams(-1, -2))
+        dateCard.addView(clockInfo, LinearLayout.LayoutParams(-1, -2))
+        status.addView(dateCard, LinearLayout.LayoutParams(0, -1, 1f))
+        weatherInfo = weatherLabel().apply {
+            textSize = 13f
+            minimumHeight = dp(96)
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+        }
+        status.addView(weatherInfo, LinearLayout.LayoutParams(0, -1, 1.2f).apply { marginStart = dp(8) })
+        homeHeader.addView(status, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
     }
 
     private fun loadSources() {
@@ -711,6 +757,7 @@ class MainActivity : ComponentActivity() {
 
     private fun setWeatherText(value: String) {
         weatherInfo.text = value
+        if (compactHeader) return
         val measured = (value.lines().maxOfOrNull { weatherInfo.paint.measureText(it) } ?: dp(160).toFloat()).toInt()
         val naturalWidth = measured + weatherInfo.paddingLeft + weatherInfo.paddingRight + dp(4)
         val screenWidth = resources.displayMetrics.widthPixels
@@ -1448,12 +1495,7 @@ class MainActivity : ComponentActivity() {
     private fun renderChannels() {
         val generation = ++channelRenderGeneration
         if (selectedChannelGroup != null && channels.none { it.group.trim() == selectedChannelGroup }) selectedChannelGroup = null
-        lastChannelButton.visibility = if (channels.isNotEmpty() && !temporaryDirectPlayback) View.VISIBLE else View.GONE
-        if (::channelGroupButton.isInitialized) {
-            val hasPlaylist = sources.isNotEmpty() && channels.isNotEmpty() && !temporaryDirectPlayback
-            channelGroupButton.visibility = if (hasPlaylist) View.VISIBLE else View.GONE
-        }
-        updateRefreshButtonCount()
+        updatePlaylistButtons()
         channelRows.removeAllViews()
         channelGrid.removeAllViews()
         val widthDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density
@@ -1462,8 +1504,20 @@ class MainActivity : ComponentActivity() {
         if (channels.isNotEmpty()) renderChannelBatch(generation, 0)
     }
 
+    private fun updatePlaylistButtons() {
+        val hasChannels = channels.isNotEmpty() && !temporaryDirectPlayback
+        lastChannelButton.visibility = if (hasChannels) View.VISIBLE else View.GONE
+        channelGroupButton.visibility = if (hasChannels && sources.isNotEmpty()) View.VISIBLE else View.GONE
+        updateRefreshButtonCount()
+    }
+
     private fun updateRefreshButtonCount() {
         if (!::refreshButton.isInitialized) return
+        refreshButton.contentDescription = "Cập nhật playlist, ${channels.size} kênh. Nhấn giữ để nhập link tạm."
+        if (compactHeader) {
+            refreshButton.text = "⟳  ${channels.size}"
+            return
+        }
         val countText = "${channels.size}\nKÊNH\n"
         val label = android.text.SpannableString(countText + "⟳")
         label.setSpan(android.text.style.RelativeSizeSpan(1.5f), 0, countText.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -1479,7 +1533,6 @@ class MainActivity : ComponentActivity() {
         label.setSpan(android.text.style.AbsoluteSizeSpan(26, true), countText.length, label.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         label.setSpan(android.text.style.StyleSpan(Typeface.BOLD), countText.length, label.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         refreshButton.text = label
-        refreshButton.contentDescription = "Cập nhật playlist, ${channels.size} kênh. Nhấn giữ để nhập link tạm."
     }
 
     private fun renderChannelBatch(generation: Int, start: Int) {
@@ -1864,7 +1917,7 @@ class MainActivity : ComponentActivity() {
         homePanel.visibility = View.VISIBLE
         val gridPosition = visiblePosition(currentChannel)
         if (gridPosition >= 0) channelGrid.getChildAt(gridPosition)?.requestFocus()
-        else (homePanel.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus()
+        else settingsButton.requestFocus()
     }
 
     private fun isChannelGridFocused(): Boolean =
@@ -1979,6 +2032,24 @@ class MainActivity : ComponentActivity() {
         playlistIo.shutdownNow()
         logoIo.shutdownNow()
         super.onDestroy()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!::homeHeader.isInitialized) return
+        val headerControls = listOf(settingsButton, channelGroupButton, refreshButton, lastChannelButton, weatherInfo)
+        val focusedControl = headerControls.indexOfFirst { it === currentFocus }
+        val previousWeather = weatherInfo.text.toString()
+        val refreshEnabled = refreshButton.isEnabled
+        val refreshAlpha = refreshButton.alpha
+        buildHomeHeader(newConfig)
+        refreshButton.isEnabled = refreshEnabled
+        refreshButton.alpha = refreshAlpha
+        updateClock()
+        setWeatherText(previousWeather)
+        if (focusedControl >= 0) {
+            listOf(settingsButton, channelGroupButton, refreshButton, lastChannelButton, weatherInfo)[focusedControl].requestFocus()
+        }
     }
 
     override fun onStop() {
