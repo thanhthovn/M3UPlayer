@@ -328,7 +328,7 @@ class MainActivity : ComponentActivity() {
 
         listPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(19), dp(5), dp(19), dp(5))
+            setPadding(dp(2), dp(5), dp(2), dp(5))
             background = roundedSurface(palette.panel, 18)
         }
         val panelWidth = resources.displayMetrics.widthPixels
