@@ -1,45 +1,76 @@
-# Handoff — TV m3u8
+# Bàn giao dự án TV m3u8
 
-## Project snapshot
+Bản bàn giao ngày **01/12/2026**, theo mã ứng dụng tại commit `13a24d3` trên nhánh `master`. TV m3u8 là ứng dụng IPTV ưu tiên Android TV và Google TV, hỗ trợ cả điện thoại và máy tính bảng Android.
 
-- Project: Android IPTV player `TV m3u8`.
-- Source root: `C:\Users\sky86\Documents\Codex\2026-10-30\vi\outputs\M3UPlayer`.
-- Package/application ID: `vn.codex.m3uplayer`.
-- Current branch: `master`; HEAD `0759087` (`Merge remote-tracking branch 'origin/master'`). At review time, working tree was clean and `master` matched `origin/master`.
-- Android app is mostly implemented programmatically in one file: `app/src/main/java/vn/codex/m3uplayer/MainActivity.kt` (about 1,550 lines). There are no source test files in the project tree.
+## Mở dự án và build
 
-## Build setup
+- Thư mục dự án trên máy này là `C:\Users\sky86\Documents\Codex\2026-10-30\vi\outputs\M3UPlayer`.
+- Repo là [thanhthovn/M3UPlayer](https://github.com/thanhthovn/M3UPlayer). Nhánh làm việc là `master`.
+- Tên app **TV m3u8**, mã gói `vn.codex.m3uplayer`, phiên bản cấu hình `1.0`, mã phiên bản `1`.
+- Dự án dùng JDK 17, Gradle Wrapper 9.6.0, Android Gradle Plugin 8.7.3, Kotlin 2.0.21 và Media3 1.5.1. SDK biên dịch và SDK đích là 35, Android tối thiểu API 23.
 
-- Android Gradle Plugin: 8.7.3; Kotlin: 2.0.21; JDK toolchain: 17; compile SDK 35; min SDK 23; target SDK 35.
-- Gradle wrapper is 9.6.0. Use the wrapper (`gradlew.bat`) instead of a machine-installed Gradle version.
-- Common Windows command from project root: `./gradlew.bat :app:assembleDebug`.
-- Debug APK output: `app/build/outputs/apk/debug/app-debug.apk`.
-- In this environment, Gradle cache is under `C:\Users\sky86\.gradle`. Earlier builds needed that cache path to be writable. Do not put Gradle caches/build output in Git; `.gitignore` already excludes `.gradle*` and `build/`.
-- Recent Kotlin compile completed successfully with `:app:compileDebugKotlin`. A full release build/signing setup was not confirmed in this review.
+Mở thư mục dự án trong Android Studio, dùng JDK 17 và cài Android SDK 35. Có thể chạy lệnh sau từ PowerShell trong thư mục dự án.
 
-## Main behavior and code map
+```powershell
+.\gradlew.bat :app:compileDebugKotlin
+.\gradlew.bat :app:assembleDebug
+adb install -r .\app\build\outputs\apk\debug\app-debug.apk
+```
 
-Everything below is in `MainActivity.kt` unless a path is specified.
+Lệnh đầu biên dịch Kotlin. Lệnh thứ hai tạo APK debug. Lệnh cuối cài APK lên thiết bị đã kết nối ADB. Để tạo APK release có thể cài được, dùng **Build → Generate Signed Bundle / APK** trong Android Studio và chọn **APK**. Khi phát hành bản cập nhật, dùng lại khóa ký của bản đang cài và tăng `versionCode` theo quy trình phát hành.
 
-- `onCreate` / `buildUi` (roughly lines 167–299): immersive, responsive home/player UI; Android TV D-pad/launcher support; header with settings/reload, clock, date and weather; centered no-playlist prompt.
-- Playlist persistence and initial cache (roughly 300, 712, 974–1033): one saved URL source, cached parsed channels, refresh timestamp, configurable refresh cadence (1/3/7/30 days). Failed refresh keeps old channels. New URL replaces the previous URL and is loaded.
-- Weather (roughly 313–610): local province/commune data from `app/src/main/assets/locations.json`; selected coordinates/name persist in SharedPreferences; current conditions from Open-Meteo, refreshed every 30 minutes. Click weather block to change location. Date/lunar calendar calculations are local (roughly 398–710).
-- Settings (roughly 718–970): URL entry, startup action/channel, refresh interval, themed dialogs and software/license dialog. Startup modes are play channel N, focus channel N, or do nothing (default).
-- M3U parsing/fetch/cache (roughly 983–1153): playlist network load on executor, parse `#EXTINF`, logo attributes and relative stream URLs; rejects HTML/empty playlist; cancellation/generation handling prevents stale requests replacing a newer list.
-- Channel grid/list/logo loading (roughly 1154–1290): batch-render 24 channels per UI pass; logo cache and separate logo executor pool.
-- Playback and remote input (roughly 1291–1495): Media3/ExoPlayer fullscreen playback; right-side channel list; Back returns home and stops playback; CH+/CH− and numeric channel input supported. Numeric input timeout is longer for first/second digit and third digit tunes immediately.
-- Lifecycle cleanup (roughly 1497–1520): cancel scheduled work, interrupt playlist jobs, release player and shut down executors.
-- App icon/banner: `app/src/main/res/mipmap-nodpi/m3utv_icon.webp` and `app/src/main/res/drawable-nodpi/tv_m3u8_banner.webp`.
+Để gỡ app qua ADB, dùng `adb uninstall vn.codex.m3uplayer`. Lệnh này gỡ cả dữ liệu đã lưu của app trên thiết bị.
 
-## Known maintenance notes
+## Cách app hoạt động
 
-1. `README.md` is partly stale. It says the app never auto-plays, but startup settings now support auto-play/focus. It mentions Gradle 8.9 although the checked-in wrapper is 9.6.0. It references the old in-app license menu name and has a dated note about local playlist paths even though the UI is URL-only. Update README when touching product behavior.
-2. Playback intentionally accepts untrusted TLS certificates through a custom trust manager in `MainActivity.kt`; this was inherited/adapted for problematic IPTV hosts. Playlist fetching itself has its own `HttpURLConnection` path. Treat this as a deliberate security-sensitive playback compatibility choice; do not spread certificate bypass to unrelated requests.
-3. App UI, networking, persistence, date logic and player are tightly coupled in `MainActivity.kt`. Prefer small focused edits and compile after each change. A larger modularization should preserve TV remote/focus behavior and be scoped separately.
-4. `app/src/main/assets/licenses/GPL-3.0.txt`, root `LICENSE`, and `THIRD_PARTY_NOTICES.md` document the GPL-3.0-derived player code. Keep them aligned if playback code or notices change.
-5. Past push failure was caused by accidentally tracking a Gradle cache JAR over GitHub's 100 MB limit. `.gitignore` now excludes build/cache directories. Before committing, inspect `git status` and `git diff --cached --stat`; never add `.gradle-userhome`, `.gradle`, build directories or local SDK configuration.
-6. There are adjacent history commits that both mention GPL text reflow; HEAD includes a remote merge. Use current files/HEAD as source of truth rather than assuming prior conversational commit IDs describe the current remote state.
+### Playlist và màn hình chính
 
-## Documentation follow-up
+- App dùng một URL playlist chính. Khi chưa có URL riêng, app dùng `https://byvn.net/Od9T`. Ô nhập URL luôn bắt đầu bằng `https://`. Chỉ khi tải và phân tích thành công, URL mới mới thay URL đã lưu.
+- App hiện ngay danh sách đã lưu nếu cache khớp URL, rồi kiểm tra hạn cập nhật khi mở. Có các chu kỳ **1, 3, 7, 30 ngày**, mặc định **1 ngày**. App lưu danh sách đã phân tích và thời điểm cập nhật trong SharedPreferences. Khi cập nhật lỗi, app giữ danh sách cũ. Chu kỳ này được kiểm tra khi mở app hoặc đổi chu kỳ trong Cài đặt.
+- Nút **☰** xuất hiện khi có danh sách kênh khả dụng. Các nhóm lấy từ `group-title`. Bộ lọc áp dụng cho lưới chính, danh sách trong trình phát và phím CH+/CH−. Nhập số bằng remote dùng vị trí của kênh trong toàn bộ playlist.
+- Nút **↻** tải lại playlist chính. Nếu đang dùng playlist tạm, bấm nút này sẽ quay về nguồn chính. Giữ **OK** trên nút khoảng 0,6 giây hoặc chạm giữ để mở bảng nhập URL M3U tạm hay URL M3U8 phát trực tiếp. Dữ liệu tạm tồn tại trong phiên và tách khỏi URL, cache của playlist chính.
+- Nút **⚽** tải lại playlist đang mở rồi phát kênh cuối của danh sách vừa tải, kể cả khi đang lọc nhóm. App chỉ tự phát sau khi tải thành công. Nếu gặp lỗi phát cuối cùng, app báo lỗi rồi quay về màn hình chính. Cập nhật thành công qua nút này chạy im lặng.
 
-Recommended small cleanup: update `README.md` to accurately document startup behavior, Gradle 9.6 wrapper command, the current “THÔNG TIN PHẦN MỀM” menu name, and URL-only playlist behavior. This review recorded the discrepancy but did not modify README.
+### Remote và trình phát
+
+| Thao tác | Kết quả |
+| --- | --- |
+| Mở app | Mặc định trỏ vào kênh đầu. Cài đặt tự phát hoặc trỏ tới kênh số khác có thể ghi đè mặc định. |
+| Bấm ngắn ← hoặc → trong lưới | Sang kênh trước hoặc sau, có thể chuyển sang hàng liền kề. Tiếng điều hướng theo cài đặt của thiết bị. |
+| Giữ ← hoặc → trong lưới khoảng 0,6 giây | Giữ ← để lên Cài đặt. Giữ → để tới Thời tiết. Từ Thời tiết, bấm → để sang Cài đặt. Trên hàng menu, ←/→ đi qua các nút đang khả dụng. |
+| OK khi đang phát | Mở danh sách kênh bên phải. OK trên một hàng sẽ phát kênh đó và đóng bảng. Khi phát một URL M3U8 tạm trực tiếp, bảng kênh bị ẩn. |
+| Back khi đang phát | Dừng phát và về lưới chính. Khi phát URL M3U8 tạm, app khôi phục playlist chính. Với playlist M3U tạm, Back về lưới của playlist tạm. |
+| CH+/CH− hoặc nhập số | CH+/CH− chuyển theo danh sách đang lọc. Nhập số chờ 3 giây sau chữ số đầu, 2 giây sau chữ số thứ hai và chuyển ngay khi nhận chữ số thứ ba. |
+| Home hoặc đưa app ra nền | `onStop` dừng và giải phóng trình phát đang hoạt động. |
+
+Player dùng một ExoPlayer và thay nguồn khi đổi kênh. Các luồng đi qua Media3, gồm HLS, DASH, RTSP, RTMP và các dạng video HTTP phù hợp. Khả năng phát còn phụ thuộc định dạng, codec và máy chủ. Nhãn độ phân giải và kbps ở giữa mép dưới tự ẩn sau khoảng 10 giây. Số có dấu `~` là ước lượng tốc độ tải mạng, khác với bitrate khai báo của video.
+
+### Giao diện và thời tiết
+
+- **Cài đặt → GIAO DIỆN APPS** đổi trực tiếp giữa **MacOS** và **GreenArmy**. App lưu lựa chọn. MacOS dùng nền sáng và ô kênh được chọn màu cam với viền xanh đậm. GreenArmy dùng nền xanh ô liu, các ô kênh chưa chọn có nền trong suốt. Khung bo quanh logo trên lưới vẫn hiện.
+- Màn hẹp hoặc màn dọc gom nút thành một hàng. Hàng dưới đặt ngày giờ cạnh thời tiết. Bố cục rộng ưu tiên TV và máy tính bảng ngang. App bố trí lại phần đầu khi nhận thay đổi cấu hình màn hình.
+- Danh sách trong trình phát nằm sát bên phải, có nền chung trong suốt và khoảng cách nhỏ ở hai bên mỗi hàng. Bấm cả hàng để chọn kênh. Tên kênh tự xuống dòng.
+- App tính ngày âm tại máy và hiển thị giờ Việt Nam. Bấm ô thời tiết để chọn tỉnh và xã/phường, mặc định là Phan Thiết, Lâm Đồng. App đọc dữ liệu vị trí từ `locations.json` và lấy thời tiết theo tọa độ từ Open-Meteo, làm mới khoảng 30 phút khi ứng dụng chạy.
+
+## Tìm phần cần sửa trong mã
+
+Màn hình và logic chính nằm trong [MainActivity.kt](app/src/main/java/vn/codex/m3uplayer/MainActivity.kt). Tìm theo tên hàm thay vì dựa vào số dòng cũ.
+
+| Phần | Điểm vào |
+| --- | --- |
+| Thanh trên, màn dọc và xoay màn hình | `buildHomeHeader`, `addCompactHomeStatus`, `rebuildHomeHeader` |
+| Giao diện và hộp thoại | `AppPalette`, `showSettingsDialog`, `toggleAppearance`, `applyDialogTheme` |
+| URL chính, nguồn tạm, cập nhật và nhóm | `loadSources`, `shouldRefreshPlaylist`, `loadPlaylist`, `parseM3u`, `showTemporaryLinkDialog`, `restoreMainPlaylistFromTemporary`, `visibleChannelIndices` |
+| Danh sách và logo | `renderChannels`, `renderChannelBatch`, `loadLogo`. App tạo 24 ô và hàng kênh mỗi lượt, tải logo qua luồng riêng và giữ cache bitmap trong bộ nhớ. |
+| Player và remote | `playChannel`, `showList`, `dispatchKeyEvent`, `moveHomeMenuFocus`, `focusHomeChannel`, `returnToHome`, `onStop` |
+| Ngày giờ và thời tiết | `updateClock`, `lunarDate`, `loadPlaces`, `showLocationDialog`, `refreshWeather` |
+
+[AndroidManifest.xml](app/src/main/AndroidManifest.xml) khai báo launcher cho TV và Android thường. Icon và banner WebP nằm trong `app/src/main/res/mipmap-nodpi/` và `app/src/main/res/drawable-nodpi/`. Tài liệu bàn giao này ở gốc repo, ngoài các tài nguyên đóng gói vào APK.
+
+## Kiểm tra trước bản phát hành tiếp theo
+
+- Mã nguồn chưa có bộ test riêng. Ưu tiên kiểm tra trên TV thật với remote và một máy Android màn dọc. Chạy qua khởi động từ cache, điều hướng ngắn và dài, đổi hai giao diện nhiều lần, xoay máy và kiểm tra nhìn rõ chữ khi video phía dưới có nền sáng.
+- Kiểm tra cập nhật nguồn chính và hai đường phát tạm với URL thành công, URL lỗi và playlist nhiều nhóm. Kiểm tra nút ⚽ khi playlist có thứ tự mới và khi kênh cuối lỗi. Kiểm tra Back, Home và lần mở lại app để xác nhận âm thanh đã dừng.
+- Player hiện chấp nhận chứng chỉ và tên máy chủ TLS không hợp lệ trong đường phát. Đây là điểm cần xem lại khi chuẩn bị phát hành rộng. Playlist chính dùng đường tải riêng bằng `HttpURLConnection`.
+- [README.md](README.md) còn mô tả cũ về Gradle, cài đặt khi mở app và nguồn cục bộ. Khi cần xác định hành vi hiện tại, xem mã nguồn và bản bàn giao này. Giữ [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) và giấy phép trong app đồng bộ khi sửa phần mã dựa trên M3UAndroid.
+- Chỉ đưa mã và tài liệu vào Git. Cache Gradle, `local.properties`, APK và khóa ký phục vụ theo máy hoặc quy trình phát hành. Repo từng bị từ chối push vì có JAR cache hơn 100 MB. Kiểm tra `git status` và `git diff --cached --stat` trước khi commit.
