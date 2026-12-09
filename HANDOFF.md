@@ -1,6 +1,6 @@
 # Bàn giao dự án TV m3u8
 
-Bản bàn giao ngày **01/12/2026**, theo mã ứng dụng tại commit `13a24d3` trên nhánh `master`. TV m3u8 là ứng dụng IPTV ưu tiên Android TV và Google TV, hỗ trợ cả điện thoại và máy tính bảng Android.
+Bản bàn giao ngày **09/12/2026**, theo mã ứng dụng tại commit `7f87809` trên nhánh `master`. TV m3u8 là ứng dụng IPTV ưu tiên Android TV và Google TV, hỗ trợ cả điện thoại và máy tính bảng Android.
 
 ## Mở dự án và build
 
@@ -25,7 +25,7 @@ Lệnh đầu biên dịch Kotlin. Lệnh thứ hai tạo APK debug. Lệnh cu�
 
 ### Playlist và màn hình chính
 
-- App dùng một URL playlist chính. Khi chưa có URL riêng, app dùng `https://byvn.net/Od9T`. Ô nhập URL luôn bắt đầu bằng `https://`. Chỉ khi tải và phân tích thành công, URL mới mới thay URL đã lưu.
+- App dùng một URL playlist chính. Khi chưa có URL riêng, app dùng `https://raw.githubusercontent.com/thanhthovn/iOSPremium/refs/heads/main/TVThanhTho.m3u`. Ô nhập URL luôn bắt đầu bằng `https://`. Chỉ khi tải và phân tích thành công, URL mới mới thay URL đã lưu.
 - App hiện ngay danh sách đã lưu nếu cache khớp URL, rồi kiểm tra hạn cập nhật khi mở. Có các chu kỳ **1, 3, 7, 30 ngày**, mặc định **1 ngày**. App lưu danh sách đã phân tích và thời điểm cập nhật trong SharedPreferences. Khi cập nhật lỗi, app giữ danh sách cũ. Chu kỳ này được kiểm tra khi mở app hoặc đổi chu kỳ trong Cài đặt.
 - Nút **☰** xuất hiện khi có danh sách kênh khả dụng. Các nhóm lấy từ `group-title`. Bộ lọc áp dụng cho lưới chính, danh sách trong trình phát và phím CH+/CH−. Nhập số bằng remote dùng vị trí của kênh trong toàn bộ playlist.
 - Nút **↻** tải lại playlist chính. Nếu đang dùng playlist tạm, bấm nút này sẽ quay về nguồn chính. Giữ **OK** trên nút khoảng 0,6 giây hoặc chạm giữ để mở bảng nhập URL M3U tạm hay URL M3U8 phát trực tiếp. Dữ liệu tạm tồn tại trong phiên và tách khỏi URL, cache của playlist chính.
