@@ -492,7 +492,7 @@ class MainActivity : ComponentActivity() {
             if (loaded.size > 1 || arr.length() != sources.size) saveSources()
         } catch (_: Exception) { sources.clear() }
         if (sources.isEmpty()) {
-            sources.add(PlaylistSource("Playlist mặc định", "https://byvn.net/Od9T"))
+            sources.add(PlaylistSource("Playlist mặc định", "https://raw.githubusercontent.com/thanhthovn/iOSPremium/refs/heads/main/TVThanhTho.m3u"))
         }
     }
 
