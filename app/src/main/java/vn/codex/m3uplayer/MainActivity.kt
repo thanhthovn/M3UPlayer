@@ -110,7 +110,7 @@ private class AppPalette(theme: AppTheme) {
     val surface = color(0xEFF2F8, 0x303B29)
     val channelSurface = if (military) Color.TRANSPARENT else Color.rgb(223, 230, 240)
     val playerChannelSurface = color(0xEFF2F8, 0x303B29)
-    val focusedChannelSurface = color(0xF5C18C, 0x4B6037)
+    val focusedChannelSurface = color(0xF5C18C, 0xD0A84A)
     val focusedChannelBorder = color(0x275B30, 0xB4D284)
     val logoFrameBorder = color(0x6C7461, 0x879572)
     val panel = color(0xE9EEF6, 0x333F2B)
