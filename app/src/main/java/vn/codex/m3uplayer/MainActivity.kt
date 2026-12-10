@@ -1630,6 +1630,7 @@ class MainActivity : ComponentActivity() {
                 setTextColor(palette.ink)
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
                 setPadding(dp(4), dp(8), dp(4), 0)
+                applyMilitaryChannelTextOutline(this)
             }, LinearLayout.LayoutParams(-1, -2))
             val gridLp = GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL),
@@ -1664,7 +1665,7 @@ class MainActivity : ComponentActivity() {
                 setTextColor(palette.ink)
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(14), 0, dp(6), 0)
-                if (appTheme == AppTheme.MILITARY) setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), Color.BLACK)
+                applyMilitaryChannelTextOutline(this)
             }
             row.addView(label, LinearLayout.LayoutParams(0, -2, 1f))
             channelRows.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
@@ -2210,6 +2211,11 @@ class MainActivity : ComponentActivity() {
         setColor(if (focused) palette.focusedChannelSurface else palette.playerChannelSurface)
         cornerRadius = dp(radiusDp).toFloat()
         if (focused) setStroke(dp(3), palette.focusedChannelBorder)
+    }
+
+    private fun applyMilitaryChannelTextOutline(label: TextView) {
+        if (appTheme != AppTheme.MILITARY) return
+        label.setShadowLayer(dp(2).toFloat(), 0f, 0f, Color.rgb(39, 82, 31))
     }
 
     private fun isDirectMediaUrl(value: String): Boolean {
