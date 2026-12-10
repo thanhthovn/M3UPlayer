@@ -109,6 +109,7 @@ private class AppPalette(theme: AppTheme) {
     val canvas = color(0xDEE4EE, 0x22291D)
     val surface = color(0xEFF2F8, 0x303B29)
     val channelSurface = if (military) Color.TRANSPARENT else Color.rgb(223, 230, 240)
+    val playerChannelSurface = color(0xEFF2F8, 0x303B29)
     val focusedChannelSurface = color(0xF5C18C, 0x4B6037)
     val focusedChannelBorder = color(0x275B30, 0xB4D284)
     val logoFrameBorder = color(0x6C7461, 0x879572)
@@ -1641,12 +1642,12 @@ class MainActivity : ComponentActivity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(5), dp(8), dp(5))
                 minimumHeight = dp(72)
-                background = channelItemDrawable(false, 12)
+                background = playerChannelItemDrawable(false, 12)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
                 isFocusable = true; isClickable = true
                 setOnClickListener { playChannel(index) }
                 setOnFocusChangeListener { view, focused ->
-                    view.background = channelItemDrawable(focused, 12)
+                    view.background = playerChannelItemDrawable(focused, 12)
                 }
             }
             val logo = ImageView(this).apply {
@@ -2200,6 +2201,12 @@ class MainActivity : ComponentActivity() {
 
     private fun channelItemDrawable(focused: Boolean, radiusDp: Int) = GradientDrawable().apply {
         setColor(if (focused) palette.focusedChannelSurface else palette.channelSurface)
+        cornerRadius = dp(radiusDp).toFloat()
+        if (focused) setStroke(dp(3), palette.focusedChannelBorder)
+    }
+
+    private fun playerChannelItemDrawable(focused: Boolean, radiusDp: Int) = GradientDrawable().apply {
+        setColor(if (focused) palette.focusedChannelSurface else palette.playerChannelSurface)
         cornerRadius = dp(radiusDp).toFloat()
         if (focused) setStroke(dp(3), palette.focusedChannelBorder)
     }
