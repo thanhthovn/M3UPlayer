@@ -1,6 +1,6 @@
 # Bàn giao dự án TV m3u8
 
-Bản bàn giao ngày **09/12/2026**, theo mã ứng dụng tại commit `7f87809` trên nhánh `master`. TV m3u8 là ứng dụng IPTV ưu tiên Android TV và Google TV, hỗ trợ cả điện thoại và máy tính bảng Android.
+Bản bàn giao ngày **10/12/2026**, theo mã ứng dụng tại commit `e6411f7` trên nhánh `master`. TV m3u8 là ứng dụng IPTV ưu tiên Android TV và Google TV, hỗ trợ cả điện thoại và máy tính bảng Android.
 
 ## Mở dự án và build
 
@@ -65,7 +65,7 @@ Màn hình và logic chính nằm trong [MainActivity.kt](app/src/main/java/vn/c
 | Player và remote | `playChannel`, `showList`, `dispatchKeyEvent`, `moveHomeMenuFocus`, `focusHomeChannel`, `returnToHome`, `onStop` |
 | Ngày giờ và thời tiết | `updateClock`, `lunarDate`, `loadPlaces`, `showLocationDialog`, `refreshWeather` |
 
-[AndroidManifest.xml](app/src/main/AndroidManifest.xml) khai báo launcher cho TV và Android thường. Icon và banner WebP nằm trong `app/src/main/res/mipmap-nodpi/` và `app/src/main/res/drawable-nodpi/`. Tài liệu bàn giao này ở gốc repo, ngoài các tài nguyên đóng gói vào APK.
+[AndroidManifest.xml](app/src/main/AndroidManifest.xml) khai báo launcher cho TV và Android thường. Icon ứng dụng dùng adaptive icon ở `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`, có fallback cho Android cũ tại `mipmap-anydpi/ic_launcher.xml`; ảnh gốc nằm trong `mipmap-nodpi/m3utv_icon.webp`. Banner WebP nằm trong `app/src/main/res/drawable-nodpi/`. Tài liệu bàn giao này ở gốc repo, ngoài các tài nguyên đóng gói vào APK.
 
 ## Kiểm tra trước bản phát hành tiếp theo
 
