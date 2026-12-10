@@ -1,6 +1,6 @@
 # Bàn giao dự án TV m3u8
 
-Bản bàn giao ngày **10/12/2026**, theo mã ứng dụng tại commit `d5d95b0` trên nhánh `master`. TV m3u8 là ứng dụng IPTV ưu tiên Android TV và Google TV, hỗ trợ cả điện thoại và máy tính bảng Android.
+Bản bàn giao ngày **10/12/2026**, theo mã ứng dụng tại commit `f2c6903` trên nhánh `master`. TV m3u8 là ứng dụng IPTV ưu tiên Android TV và Google TV, hỗ trợ cả điện thoại và máy tính bảng Android.
 
 ## Mở dự án và build
 
@@ -47,7 +47,7 @@ Player dùng một ExoPlayer và thay nguồn khi đổi kênh. Các luồng đi
 
 ### Giao diện và thời tiết
 
-- **Cài đặt → GIAO DIỆN APPS** đổi trực tiếp giữa **MacOS** và **GreenArmy**. App lưu lựa chọn. MacOS dùng nền sáng và ô kênh được chọn màu cam với viền xanh đậm. GreenArmy dùng nền xanh ô liu, các ô kênh chưa chọn có nền trong suốt; riêng từng hàng kênh trong player có nền xanh quân đội và hàng đang focus có nền vàng, giữ viền xanh.
+- **Cài đặt → GIAO DIỆN APPS** đổi trực tiếp giữa **MacOS** và **GreenArmy**. App lưu lựa chọn. MacOS dùng nền sáng, ô kênh chưa focus màu xám nhẹ và ô được chọn màu cam với viền xanh đậm. GreenArmy dùng nền xanh ô liu, các ô kênh chưa chọn có nền trong suốt; riêng từng hàng kênh trong player có nền xanh quân đội và hàng đang focus có nền xanh lá nhạt sáng, giữ viền xanh. Tên kênh ở GreenArmy có viền chữ xanh đậm.
 - Màn hẹp hoặc màn dọc gom nút thành một hàng. Hàng dưới đặt ngày giờ cạnh thời tiết. Bố cục rộng ưu tiên TV và máy tính bảng ngang. App bố trí lại phần đầu khi nhận thay đổi cấu hình màn hình.
 - Danh sách trong trình phát nằm sát bên phải, có nền chung trong suốt và khoảng cách nhỏ ở hai bên mỗi hàng. Bấm cả hàng để chọn kênh. Tên kênh tự xuống dòng.
 - App tính ngày âm tại máy và hiển thị giờ Việt Nam. Bấm ô thời tiết để chọn tỉnh và xã/phường, mặc định là Phan Thiết, Lâm Đồng. App đọc dữ liệu vị trí từ `locations.json` và lấy thời tiết theo tọa độ từ Open-Meteo, làm mới khoảng 30 phút khi ứng dụng chạy.
