@@ -1930,6 +1930,7 @@ class MainActivity : ComponentActivity() {
             setColor(qualityFill)
             setStroke(dp(1), qualityStroke)
         }
+        qualityInfo.setTextColor(if (resolution >= 1080) Color.rgb(39, 48, 28) else Color.WHITE)
         qualityInfo.text = if (bitrate != null) "${resolution}p (${bitrate} kbps)" else "${resolution}p (~${estimatedBitrate} kbps)"
         qualityInfo.visibility = View.VISIBLE
         uiHandler.removeCallbacks(hidePlaybackQuality)
