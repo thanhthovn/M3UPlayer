@@ -1920,17 +1920,17 @@ class MainActivity : ComponentActivity() {
             qualityInfo.visibility = View.GONE
             return
         }
-        val (qualityFill, qualityStroke) = when {
-            resolution >= 1080 -> Color.rgb(194, 145, 35) to Color.rgb(255, 224, 130)
-            resolution >= 720 -> Color.rgb(36, 104, 174) to Color.rgb(144, 202, 249)
-            resolution >= 480 -> Color.rgb(49, 125, 72) to Color.rgb(165, 214, 167)
-            else -> Color.rgb(84, 96, 106) to Color.rgb(189, 198, 205)
+        val (qualityFill, qualityText, qualityStroke) = when {
+            resolution >= 1080 -> Triple(Color.rgb(212, 167, 44), Color.rgb(183, 28, 28), Color.rgb(46, 125, 50))
+            resolution >= 720 -> Triple(Color.rgb(67, 160, 71), Color.rgb(239, 108, 0), Color.rgb(106, 27, 154))
+            resolution >= 480 -> Triple(Color.rgb(144, 202, 249), Color.rgb(74, 20, 140), Color.rgb(239, 108, 0))
+            else -> Triple(Color.rgb(97, 97, 97), Color.rgb(255, 235, 59), Color.rgb(17, 17, 17))
         }
         (qualityInfo.background as? GradientDrawable)?.apply {
             setColor(qualityFill)
             setStroke(dp(1), qualityStroke)
         }
-        qualityInfo.setTextColor(if (resolution >= 1080) Color.rgb(39, 48, 28) else Color.WHITE)
+        qualityInfo.setTextColor(qualityText)
         qualityInfo.text = if (bitrate != null) "${resolution}p (${bitrate} kbps)" else "${resolution}p (~${estimatedBitrate} kbps)"
         qualityInfo.visibility = View.VISIBLE
         uiHandler.removeCallbacks(hidePlaybackQuality)
