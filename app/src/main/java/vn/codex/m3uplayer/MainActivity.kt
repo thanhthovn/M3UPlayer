@@ -1919,6 +1919,16 @@ class MainActivity : ComponentActivity() {
             qualityInfo.visibility = View.GONE
             return
         }
+        val (qualityFill, qualityStroke) = when {
+            resolution >= 1080 -> Color.rgb(194, 145, 35) to Color.rgb(255, 224, 130)
+            resolution >= 720 -> Color.rgb(36, 104, 174) to Color.rgb(144, 202, 249)
+            resolution >= 480 -> Color.rgb(49, 125, 72) to Color.rgb(165, 214, 167)
+            else -> Color.rgb(84, 96, 106) to Color.rgb(189, 198, 205)
+        }
+        (qualityInfo.background as? GradientDrawable)?.apply {
+            setColor(qualityFill)
+            setStroke(dp(1), qualityStroke)
+        }
         qualityInfo.text = if (bitrate != null) "${resolution}p (${bitrate} kbps)" else "${resolution}p (~${estimatedBitrate} kbps)"
         qualityInfo.visibility = View.VISIBLE
         uiHandler.removeCallbacks(hidePlaybackQuality)
