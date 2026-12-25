@@ -986,7 +986,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             .setNegativeButton("ĐÓNG", null).create().also { dialog ->
-                dialog.show(); applyDialogTheme(dialog, listTextColor = palette.ink); resizeDialog(dialog, 0.6f)
+                dialog.show(); applyDialogTheme(dialog, listTextColor = palette.ink); resizeDialog(dialog, if (compactHeader) 0.94f else 0.6f)
             }
     }
 
