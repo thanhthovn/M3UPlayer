@@ -920,7 +920,7 @@ class MainActivity : ComponentActivity() {
             }
         }.setNegativeButton("ĐÓNG", null).create().also { dialog ->
             dialog.show(); applyDialogTheme(dialog)
-            resizeDialog(dialog, 0.54f)
+            resizeDialog(dialog, if (compactHeader) 0.94f else 0.54f)
         }
     }
 
