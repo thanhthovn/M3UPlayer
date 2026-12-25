@@ -22,6 +22,7 @@
 - Nút bánh răng mở phần cài đặt để nhập hoặc đổi URL M3U, chọn vị trí thời tiết và chu kỳ tự cập nhật. Giao diện dùng tông xanh quân đội.
 - Trên điện thoại/màn hình dọc, các bảng Cài đặt và Nhóm kênh tự mở rộng gần sát chiều ngang màn hình để dễ đọc; trên TV vẫn giữ kích thước phù hợp màn hình lớn.
 - Bảng Cài đặt tự phát cũng tự mở rộng gần sát chiều ngang trên điện thoại/màn hình dọc.
+- Trong giao diện GreenArmy, tên kênh đang được focus trong danh sách player đổi sang màu cam để dễ nhận biết.
 - Thời tiết hiện tại lấy theo tọa độ từ [Open-Meteo Forecast API](https://open-meteo.com/en/docs), làm mới mỗi 30 phút. Ngày âm được tính cục bộ theo giờ Việt Nam.
 
 ## Build APK
