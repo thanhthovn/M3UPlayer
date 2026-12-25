@@ -964,7 +964,7 @@ class MainActivity : ComponentActivity() {
         dialog.listView.choiceMode = ListView.CHOICE_MODE_SINGLE
         dialog.listView.setItemChecked(selectedIndex, true)
         applyDialogTheme(dialog, listTextColor = palette.ink)
-        resizeDialog(dialog, 0.6f)
+        resizeDialog(dialog, if (compactHeader) 0.94f else 0.6f)
     }
 
     private fun showStartupBehaviorDialog() {
