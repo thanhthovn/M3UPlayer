@@ -1626,12 +1626,17 @@ class MainActivity : ComponentActivity() {
             }
             if (channel.logo.isNotBlank()) loadLogo(channel.logo, gridLogo)
             card.addView(gridLogo, LinearLayout.LayoutParams(-1, -2))
-            card.addView(text(channel.name, if (compactHeader) 16 else 19, true).apply {
+            val gridLabel = text(channel.name, if (compactHeader) 16 else 19, true).apply {
                 setTextColor(palette.ink)
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
                 setPadding(dp(4), dp(8), dp(4), 0)
                 applyMilitaryChannelTextOutline(this)
-            }, LinearLayout.LayoutParams(-1, -2))
+            }
+            card.addView(gridLabel, LinearLayout.LayoutParams(-1, -2))
+            card.setOnFocusChangeListener { view, focused ->
+                view.background = channelItemDrawable(focused, 16)
+                gridLabel.setTextColor(if (focused && appTheme == AppTheme.MILITARY) Color.rgb(18, 59, 93) else palette.ink)
+            }
             val gridLp = GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL),
                 GridLayout.spec(GridLayout.UNDEFINED, 1f)
