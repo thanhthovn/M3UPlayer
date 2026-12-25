@@ -2,6 +2,10 @@
 
 Ứng dụng Android phát danh sách IPTV M3U/M3U8 bằng ExoPlayer (Media3).
 
+- Tên ứng dụng: **TV m3u8**
+- Package ID: `vn.thanhtho.tvm3u8`
+- Playlist mặc định: `https://raw.githubusercontent.com/thanhthovn/iOSPremium/refs/heads/main/TVThanhTho.m3u`
+
 ## Tính năng
 
 - Mở màn hình danh sách kênh ngay khi khởi động; không tự phát kênh.
@@ -21,6 +25,12 @@
 ## Build APK
 
 Mở thư mục này bằng Android Studio (JDK 17), đợi Gradle tải các thư viện, rồi chọn **Build > Build APK(s)**. APK debug sẽ được tạo ở `app/build/outputs/apk/debug/app-debug.apk`.
+
+Gỡ app bằng ADB:
+
+```powershell
+adb uninstall vn.thanhtho.tvm3u8
+```
 
 Hoặc dùng Gradle 8.9:
 

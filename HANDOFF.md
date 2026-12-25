@@ -1,6 +1,6 @@
 # Bàn giao dự án TV m3u8
 
-Bản bàn giao ngày **10/12/2026**, theo mã ứng dụng tại commit `0adf93b` trên nhánh `master`. TV m3u8 là ứng dụng IPTV ưu tiên Android TV và Google TV, hỗ trợ cả điện thoại và máy tính bảng Android.
+Bản bàn giao cập nhật theo mã ứng dụng tại commit `0adf93b` trên nhánh `master`. TV m3u8 là ứng dụng IPTV ưu tiên Android TV và Google TV, hỗ trợ cả điện thoại và máy tính bảng Android.
 
 ## Mở dự án và build
 
