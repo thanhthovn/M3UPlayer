@@ -20,6 +20,7 @@
 - Banner ngang dành cho Android TV nằm tại `app/src/main/res/drawable-nodpi/tv_m3u8_banner.webp`.
 - Màn hình chính có đồng hồ, ngày dương, ngày âm và thời tiết theo vị trí chọn. Danh sách vị trí lấy từ `app/src/main/assets/locations.json`; nhấn thẻ thời tiết để chọn xã/phường hoặc trung tâm tỉnh/thành.
 - Nút bánh răng mở phần cài đặt để nhập hoặc đổi URL M3U, chọn vị trí thời tiết và chu kỳ tự cập nhật. Giao diện dùng tông xanh quân đội.
+- Trên điện thoại/màn hình dọc, các bảng Cài đặt và Nhóm kênh tự mở rộng gần sát chiều ngang màn hình để dễ đọc; trên TV vẫn giữ kích thước phù hợp màn hình lớn.
 - Thời tiết hiện tại lấy theo tọa độ từ [Open-Meteo Forecast API](https://open-meteo.com/en/docs), làm mới mỗi 30 phút. Ngày âm được tính cục bộ theo giờ Việt Nam.
 
 ## Build APK
