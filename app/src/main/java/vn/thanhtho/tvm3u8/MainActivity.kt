@@ -1,4 +1,4 @@
-package vn.codex.m3uplayer
+package vn.thanhtho.tvm3u8
 
 import android.app.AlertDialog
 import android.content.res.Configuration

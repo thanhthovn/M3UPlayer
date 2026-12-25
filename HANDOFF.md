@@ -6,7 +6,7 @@ Bản bàn giao ngày **10/12/2026**, theo mã ứng dụng tại commit `f2c690
 
 - Thư mục dự án trên máy này là `C:\Users\sky86\Documents\Codex\2026-10-30\vi\outputs\M3UPlayer`.
 - Repo là [thanhthovn/M3UPlayer](https://github.com/thanhthovn/M3UPlayer). Nhánh làm việc là `master`.
-- Tên app **TV m3u8**, mã gói `vn.codex.m3uplayer`, phiên bản cấu hình `1.0`, mã phiên bản `1`.
+- Tên app **TV m3u8**, mã gói `vn.thanhtho.tvm3u8`, phiên bản cấu hình `1.0`, mã phiên bản `1`.
 - Dự án dùng JDK 17, Gradle Wrapper 9.6.0, Android Gradle Plugin 8.7.3, Kotlin 2.0.21 và Media3 1.5.1. SDK biên dịch và SDK đích là 35, Android tối thiểu API 23.
 
 Mở thư mục dự án trong Android Studio, dùng JDK 17 và cài Android SDK 35. Có thể chạy lệnh sau từ PowerShell trong thư mục dự án.
@@ -19,7 +19,7 @@ adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 
 Lệnh đầu biên dịch Kotlin. Lệnh thứ hai tạo APK debug. Lệnh cuối cài APK lên thiết bị đã kết nối ADB. Để tạo APK release có thể cài được, dùng **Build → Generate Signed Bundle / APK** trong Android Studio và chọn **APK**. Khi phát hành bản cập nhật, dùng lại khóa ký của bản đang cài và tăng `versionCode` theo quy trình phát hành.
 
-Để gỡ app qua ADB, dùng `adb uninstall vn.codex.m3uplayer`. Lệnh này gỡ cả dữ liệu đã lưu của app trên thiết bị.
+Để gỡ app qua ADB, dùng `adb uninstall vn.thanhtho.tvm3u8`. Lệnh này gỡ cả dữ liệu đã lưu của app trên thiết bị.
 
 ## Cách app hoạt động
 
@@ -54,7 +54,7 @@ Player dùng một ExoPlayer và thay nguồn khi đổi kênh. Các luồng đi
 
 ## Tìm phần cần sửa trong mã
 
-Màn hình và logic chính nằm trong [MainActivity.kt](app/src/main/java/vn/codex/m3uplayer/MainActivity.kt). Tìm theo tên hàm thay vì dựa vào số dòng cũ.
+Màn hình và logic chính nằm trong [MainActivity.kt](app/src/main/java/vn/thanhtho/tvm3u8/MainActivity.kt). Tìm theo tên hàm thay vì dựa vào số dòng cũ.
 
 | Phần | Điểm vào |
 | --- | --- |

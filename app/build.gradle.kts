@@ -4,14 +4,14 @@ plugins {
 }
 
 android {
-    namespace = "vn.codex.m3uplayer"
+    namespace = "vn.thanhtho.tvm3u8"
     compileSdk = 35
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     defaultConfig {
-        applicationId = "vn.codex.m3uplayer"
+        applicationId = "vn.thanhtho.tvm3u8"
         minSdk = 23
         targetSdk = 35
         versionCode = 1
