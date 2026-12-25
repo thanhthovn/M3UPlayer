@@ -1670,7 +1670,7 @@ class MainActivity : ComponentActivity() {
             row.addView(label, LinearLayout.LayoutParams(0, -2, 1f))
             row.setOnFocusChangeListener { view, focused ->
                 view.background = playerChannelItemDrawable(focused, 12)
-                label.setTextColor(if (focused && appTheme == AppTheme.MILITARY) Color.rgb(198, 40, 40) else palette.ink)
+                label.setTextColor(if (focused && appTheme == AppTheme.MILITARY) Color.rgb(239, 108, 0) else palette.ink)
             }
             channelRows.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
             if (listVisible && player != null && (index == currentChannel || (position == 0 && visiblePosition(currentChannel) < 0))) row.requestFocus()
